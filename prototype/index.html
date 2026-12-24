@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lentera Desa — Prototipe Tiga Alur Prioritas</title>
+<style>
+  :root{
+    --hijau:#12503c; --hijau-tua:#0b3327; --hijau-muda:#e6efe9;
+    --pasir:#f7f3ea; --kertas:#fffdf8; --garis:#e2dccd;
+    --tinta:#1d2a24; --tinta-lembut:#5d6b62; --emas:#b9822a;
+    --merah:#a33a2c; --biru:#2b5f8a;
+    --radius:14px; --bayang:0 10px 30px rgba(18,80,60,.10);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--pasir); color:var(--tinta);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header.kepala{
+    padding:22px 22px 16px; background:linear-gradient(180deg,#0b3327,#12503c);
+    color:#f4efe3;
+  }
+  header.kepala h1{margin:0 0 4px; font-size:19px; letter-spacing:.2px}
+  header.kepala p{margin:0; font-size:13px; opacity:.78; line-height:1.5}
+  .lencana{
+    display:inline-block; margin-top:10px; padding:4px 10px; border-radius:999px;
+    background:rgba(244,239,227,.14); border:1px solid rgba(244,239,227,.25);
+    font-size:11px; letter-spacing:.4px; text-transform:uppercase;
+  }
+  nav.tab{
+    display:flex; gap:8px; padding:14px 18px; position:sticky; top:0; z-index:20;
+    background:rgba(247,243,234,.94); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--garis); overflow-x:auto;
+  }
+  nav.tab button{
+    flex:0 0 auto; padding:9px 14px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--garis); background:var(--kertas); color:var(--tinta-lembut);
+    font-size:13px; font-weight:600; transition:.18s;
+  }
+  nav.tab button[aria-selected="true"]{background:var(--hijau); border-color:var(--hijau); color:#fff}
+  main{padding:22px 18px 60px; max-width:1080px; margin:0 auto}
+  .panggung{display:grid; grid-template-columns:minmax(320px,380px) 1fr; gap:26px; align-items:start}
+  @media (max-width:860px){ .panggung{grid-template-columns:1fr} }
+
+  /* ---------- ponsel ---------- */
+  .ponsel{
+    width:100%; max-width:380px; margin:0 auto; background:#20302a; border-radius:30px;
+    padding:10px; box-shadow:var(--bayang);
+  }
+  .layar{
+    background:var(--kertas); border-radius:22px; overflow:hidden;
+    min-height:600px; display:flex; flex-direction:column;
+  }
+  .status-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:9px 16px 5px; font-size:11px; color:var(--tinta-lembut); letter-spacing:.3px;
+  }
+  .status-bar .offline{color:var(--emas); font-weight:700}
+  .app-bar{
+    display:flex; align-items:center; gap:10px; padding:6px 14px 12px;
+    border-bottom:1px solid var(--garis);
+  }
+  .app-bar .kembali{
+    width:30px; height:30px; border-radius:9px; border:1px solid var(--garis);
+    background:#fff; cursor:pointer; display:grid; place-items:center; color:var(--tinta);
+    font-size:15px; line-height:1;
+  }
+  .app-bar .kembali[disabled]{opacity:.35; cursor:default}
+  .app-bar h2{margin:0; font-size:14.5px; font-weight:700}
+  .app-bar small{display:block; font-weight:500; color:var(--tinta-lembut); font-size:11px; margin-top:1px}
+  .isi{padding:16px 16px 18px; flex:1; overflow-y:auto}
+  .kaki{padding:12px 16px 16px; border-top:1px solid var(--garis); background:linear-gradient(180deg,#fffdf8,#faf6ec)}
+
+  label.bidang{display:block; font-size:12px; font-weight:700; color:var(--tinta-lembut); margin:0 0 6px}
+  .isian{
+    width:100%; padding:11px 12px; border-radius:11px; border:1px solid var(--garis);
+    background:#fff; font-size:14px; color:var(--tinta); font-family:inherit;
+  }
+  .isian:focus{outline:2px solid rgba(18,80,60,.25); border-color:var(--hijau)}
+  .grup{margin-bottom:14px}
+  .baris-dua{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+
+  .tombol{
+    width:100%; padding:13px 16px; border-radius:12px; border:0; cursor:pointer;
+    background:var(--hijau); color:#fff; font-size:14.5px; font-weight:700; font-family:inherit;
+    transition:.18s;
+  }
+  .tombol:hover:not([disabled]){background:var(--hijau-tua)}
+  .tombol[disabled]{opacity:.45; cursor:not-allowed}
+  .tombol.halus{background:#fff; color:var(--hijau); border:1px solid var(--garis)}
+  .tombol.halus:hover{background:var(--hijau-muda)}
+  .tautan{display:block; width:100%; text-align:center; background:none; border:0; color:var(--tinta-lembut); font-size:12.5px; padding:10px 0 0; cursor:pointer; font-family:inherit}
+
+  .kartu{
+    border:1px solid var(--garis); border-radius:var(--radius); padding:13px 14px;
+    background:#fff; margin-bottom:11px;
+  }
+  .kartu.pilih{cursor:pointer; transition:.16s}
+  .kartu.pilih:hover{border-color:var(--hijau); box-shadow:0 3px 12px rgba(18,80,60,.08)}
+  .kartu h3{margin:0 0 3px; font-size:14px}
+  .kartu p{margin:0; font-size:12.5px; color:var(--tinta-lembut); line-height:1.5}
+  .kartu .meta{display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; font-size:11.5px; color:var(--tinta-lembut)}
+  .pil{display:inline-block; padding:2px 8px; border-radius:999px; background:var(--hijau-muda); color:var(--hijau); font-weight:700; font-size:11px}
+  .pil.emas{background:#fbf0d8; color:var(--emas)}
+  .pil.merah{background:#fae7e3; color:var(--merah)}
+  .pil.biru{background:#e6eef5; color:var(--biru)}
+
+  .abor{height:9px; border-radius:999px; background:#eceadf; overflow:hidden; margin:7px 0 5px}
+  .abor > span{display:block; height:100%; background:linear-gradient(90deg,#12503c,#2f7d5d)}
+  .abor.emas > span{background:linear-gradient(90deg,#b9822a,#d9a94e)}
+  .angka{font-variant-numeric:tabular-nums}
+
+  .peserta{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed var(--garis)}
+  .peserta:last-child{border-bottom:0}
+  .peserta .nama{flex:1; font-size:13.5px}
+  .peserta .nama small{display:block; color:var(--tinta-lembut); font-size:11px}
+  .penanda{
+    min-width:74px; padding:7px 9px; border-radius:10px; border:1px solid var(--garis);
+    background:#fff; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit;
+    text-align:center;
+  }
+  .penanda[data-status="hadir"]{background:var(--hijau); border-color:var(--hijau); color:#fff}
+  .penanda[data-status="izin"]{background:#fbf0d8; border-color:#e9d3a3; color:var(--emas)}
+  .penanda[data-status="alpa"]{background:#fae7e3; border-color:#eec4bb; color:var(--merah)}
+
+  .catatan-kecil{font-size:11.5px; color:var(--tinta-lembut); line-height:1.55; margin:10px 0 0}
+  .kotak-info{border-radius:12px; padding:11px 12px; font-size:12px; line-height:1.55; border:1px solid}
+  .kotak-info.offline{background:#fdf6e7; border-color:#ecd9ae; color:#7a5a17}
+  .kotak-info.aman{background:var(--hijau-muda); border-color:#cfe0d6; color:#155a41}
+  .kotak-info.bahaya{background:#fae7e3; border-color:#eec4bb; color:var(--merah)}
+
+  .sukses{ text-align:center; padding:18px 6px 6px }
+  .sukses .tanda{
+    width:58px; height:58px; margin:0 auto 12px; border-radius:50%;
+    background:var(--hijau-muda); display:grid; place-items:center; color:var(--hijau);
+  }
+  .sukses h3{margin:0 0 6px; font-size:16px}
+  .sukses p{margin:0; font-size:12.5px; color:var(--tinta-lembut); line-height:1.6}
+  .kode{
+    display:inline-block; margin-top:12px; padding:8px 14px; border-radius:10px;
+    background:#fff; border:1px dashed var(--hijau); font-weight:700; letter-spacing:1.5px; font-size:13px;
+  }
+
+  /* ---------- panel catatan ---------- */
+  .panel{
+    background:var(--kertas); border:1px solid var(--garis); border-radius:18px;
+    padding:20px 22px; box-shadow:var(--bayang);
+  }
+  .panel .langkah-label{font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--emas); font-weight:800}
+  .panel h3{margin:6px 0 10px; font-size:17px; line-height:1.35}
+  .panel p{font-size:13px; line-height:1.65; color:var(--tinta-lembut); margin:0 0 12px}
+  .panel ul{margin:0 0 14px; padding-left:18px}
+  .panel li{font-size:12.5px; line-height:1.65; color:var(--tinta-lembut); margin-bottom:5px}
+  .panel code{
+    background:var(--hijau-muda); color:var(--hijau-tua); padding:1px 6px; border-radius:5px;
+    font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .aturan{
+    border-left:3px solid var(--emas); padding-left:12px; margin:14px 0 0;
+    font-size:12.5px; line-height:1.6; color:var(--tinta);
+  }
+  .jejak{display:flex; gap:5px; margin-bottom:14px}
+  .jejak span{height:4px; flex:1; border-radius:999px; background:#e7e3d6}
+  .jejak span.aktif{background:var(--hijau)}
+  footer{max-width:1080px; margin:0 auto; padding:0 18px 40px; font-size:11.5px; color:var(--tinta-lembut); line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="kepala">
+  <h1>Lentera Desa — prototipe alur prioritas</h1>
+  <p>Tiga alur yang paling menentukan keberhasilan pilot: pendaftaran warga, pencatatan kehadiran, dan input transaksi.</p>
+  <span class="lencana">Data contoh · tidak terhubung ke database</span>
+</header>
+
+<nav class="tab" id="tab" role="tablist"></nav>
+
+<main>
+  <div class="panggung">
+    <div class="ponsel">
+      <div class="layar">
+        <div class="status-bar" id="statusBar">
+          <span id="jam">07:42</span>
+          <span id="jaringan">4G · 82%</span>
+        </div>
+        <div class="app-bar">
+          <button class="kembali" id="kembali" aria-label="Kembali">‹</button>
+          <h2 id="judulLayar">—<small id="subLayar"></small></h2>
+        </div>
+        <div class="isi" id="isi"></div>
+        <div class="kaki" id="kaki"></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="jejak" id="jejak"></div>
+      <div class="langkah-label" id="labelLangkah">Langkah 1</div>
+      <h3 id="judulCatatan">Pilih alur di atas</h3>
+      <p id="isiCatatan"></p>
+      <ul id="poinCatatan"></ul>
+      <div class="aturan" id="aturanCatatan"></div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  Prototipe ini adalah acuan layar, bukan aplikasi produksi. Setiap aturan yang tertulis di panel kanan
+  sudah ditegakkan di database (RLS, trigger, atau fungsi security definer) dan diuji pada 24 Desember 2026.
+</footer>
+
+<script>
+const ikon = {
+  centang:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+};
+
+const alur = {
+  daftar: {
+    label: "Pendaftaran warga",
+    langkah: [
+      {
+        judul: "Data warga",
+        sub: "Langkah 1 dari 4",
+        catatan: {
+          judul: "Mulai dari data yang sudah ada di meja kader",
+          isi: "Kader membuka aplikasi, bukan formulir kertas. NIK langsung diubah menjadi hash saat disimpan, sehingga nomor asli tidak bisa dibaca dari database.",
+          poin: [
+            "NIK wajib 16 digit; kolom yang tersimpan hanya <code>nik_hash</code> dan <code>nik_enc</code>.",
+            "Nomor KK juga disimpan sebagai hash.",
+            "Data yang salah ketik bisa diperbaiki sebelum disimpan."
+          ],
+          aturan: "Kebijakan RLS <code>residents_insert</code>: hanya <code>admin_desa</code> dan <code>kader</code>."
+        },
+        isi: `
+          <div class="grup">
+            <label class="bidang">NIK</label>
+            <input class="isian" id="nik" inputmode="numeric" maxlength="16" placeholder="16 digit" value="3516120304950002">
+          </div>
+          <div class="grup">
+            <label class="bidang">Nama lengkap</label>
+            <input class="isian" id="nama" value="Siti Rohmah">
+          </div>
+          <div class="grup baris-dua">
+            <div>
+              <label class="bidang">Tanggal lahir</label>
+              <input class="isian" type="date" value="1995-04-03">
+            </div>
+            <div>
+              <label class="bidang">Jenis kelamin</label>
+              <select class="isian"><option>Perempuan</option><option>Laki-laki</option></select>
+            </div>
+          </div>
+          <p class="catatan-kecil">NIK tidak akan pernah ditampilkan lagi setelah disimpan. Perbaikan data dilakukan lewat verifikasi kader.</p>
+        `,
+        aksi: [{ teks: "Lanjut", ke: 1 }]
+      },
+      {
+        judul: "Keluarga & dusun",
+        sub: "Langkah 2 dari 4",
+        catatan: {
+          judul: "Satu keluarga, satu kartu",
+          isi: "Warga dimasukkan ke kartu keluarga yang sudah ada agar bantuan dan program tidak dihitung ganda. Kalau kartunya belum ada, kader membuat kartu baru di layar ini.",
+          poin: [
+            "Nomor KK dicocokkan lewat hash — kartu ganda tertolak otomatis.",
+            "Hubungan dalam keluarga disimpan untuk keperluan program PKBM.",
+            "Dusun dipakai untuk pengelompokan kelas dan distribusi bantuan."
+          ],
+          aturan: "Tabel <code>households</code> dan <code>household_members</code> menolak duplikat keluarga lewat kunci unik."
+        },
+        isi: `
+          <div class="grup">
+            <label class="bidang">Nomor kartu keluarga</label>
+            <input class="isian" inputmode="numeric" maxlength="16" value="3516120304100007">
+          </div>
+          <div class="grup">
+            <label class="bidang">Dusun</label>
+            <select class="isian"><option>Krajan</option><option>Sumberrejo</option><option>Ngampel</option></select>
+          </div>
+          <div class="grup">
+            <label class="bidang">Hubungan dalam keluarga</label>
+            <select class="isian"><option>Anak</option><option>Kepala keluarga</option><option>Istri/suami</option><option>Orang tua</option></select>
+          </div>
+          <div class="kotak-info aman">Kartu keluarga ditemukan: <b>Sunarto</b> · Dusun Krajan · 5 anggota.</div>
+        `,
+        aksi: [{ teks: "Lanjut", ke: 2 }]
+      },
+      {
+        judul: "Kontak & persetujuan",
+        sub: "Langkah 3 dari 4",
+        catatan: {
+          judul: "Persetujuan dicatat, bukan sekadar dicentang",
+          isi: "Nomor HP dienkripsi dan hanya bisa dibuka lewat fungsi yang memeriksa identitas pemiliknya. Persetujuan data disimpan sebagai baris tersendiri, lengkap dengan versi kebijakan.",
+          poin: [
+            "Nomor HP disimpan dengan <code>pgp_sym_encrypt</code> memakai kunci di skema <code>private</code>.",
+            "Persetujuan menyimpan versi kebijakan, jadi bisa diaudit saat kebijakan berubah.",
+            "Warga bisa menarik persetujuan; riwayatnya tetap tercatat."
+          ],
+          aturan: "Kebijakan <code>consent_records_insert</code>: warga mencatat persetujuan untuk dirinya sendiri."
+        },
+        isi: `
+          <div class="grup">
+            <label class="bidang">Nomor HP</label>
+            <input class="isian" inputmode="tel" value="0812-3456-7890">
+          </div>
+          <label class="kartu pilih" id="kartuPersetujuan" style="display:flex; gap:11px; align-items:flex-start">
+            <input type="checkbox" id="setuju" style="margin-top:2px; width:18px; height:18px; accent-color:#12503c">
+            <span>
+              <b style="font-size:13px">Warga menyetujui penggunaan data</b>
+              <p style="margin-top:4px">Untuk keperluan program PKBM dan musyawarah desa. Kebijakan versi 1.0, dapat ditarik kembali kapan saja.</p>
+            </span>
+          </label>
+        `,
+        aksi: [{ teks: "Periksa ringkasan", ke: 3, butuhSetuju: true }]
+      },
+      {
+        judul: "Ringkasan",
+        sub: "Langkah 4 dari 4",
+        catatan: {
+          judul: "Satu layar untuk memastikan tidak ada salah masuk",
+          isi: "Ringkasan menampilkan apa yang akan tersimpan, termasuk apa yang tidak akan terlihat lagi (NIK). Kader bisa kembali tanpa kehilangan isian.",
+          poin: [
+            "Nomor HP ditampilkan tersamar.",
+            "Status awal warga adalah <code>aktif</code> dan langsung bisa didaftarkan ke kelas.",
+            "Belum ada yang ditulis ke database sampai tombol simpan ditekan."
+          ],
+          aturan: "Penyimpanan terjadi dalam satu transaksi: data warga, keanggotaan keluarga, dan persetujuan."
+        },
+        isi: `
+          <div class="kartu">
+            <h3>Siti Rohmah</h3>
+            <p>NIK 3516••••••••0002 · Perempuan · 03 April 1995</p>
+            <div class="meta"><span class="pil">Krajan</span><span class="pil biru">Anak</span><span class="pil emas">KK Sunarto</span></div>
+          </div>
+          <div class="kartu">
+            <p><b>HP:</b> 0812-••••-7890<br><b>Persetujuan:</b> diberikan · kebijakan v1.0</p>
+          </div>
+          <div class="kotak-info aman">Tidak ada data serupa di desa ini. NIK belum pernah terdaftar.</div>
+        `,
+        aksi: [{ teks: "Simpan data warga", ke: 4 }]
+      },
+      {
+        judul: "Tersimpan",
+        sub: "Selesai",
+        catatan: {
+          judul: "Warga siap diikutkan kelas",
+          isi: "Setelah tersimpan, warga langsung muncul di daftar peserta kelas. Kalau jaringan mati di tengah proses, kader bisa menyimpan sebagai antrean lokal dan menyinkronkan nanti.",
+          poin: [
+            "Kode pendaftaran dipakai kader saat berkoordinasi dengan PKBM.",
+            "Jejak audit mencatat siapa yang mendaftarkan.",
+            "Warga bisa melihat datanya sendiri setelah akunnya ditautkan."
+          ],
+          aturan: "Setiap penulisan warga memicu <code>audit_logs</code> lewat trigger, tanpa bisa dimatikan dari klien."
+        },
+        isi: `
+          <div class="sukses">
+            <div class="tanda">${ikon.centang}</div>
+            <h3>Data warga tersimpan</h3>
+            <p>Siti Rohmah terdaftar di Desa Sumbermakmur.</p>
+            <div class="kode">LD-W-000381</div>
+          </div>
+          <div class="kotak-info aman" style="margin-top:16px">Warga sudah bisa didaftarkan ke kelas Paket B — gelombang Januari.</div>
+        `,
+        aksi: [{ teks: "Daftarkan ke kelas", ke: 0, ikon: "ulang", teksUlang: "Mulai lagi" }]
+      }
+    ]
+  },
+
+  hadir: {
+    label: "Kehadiran kelas",
+    langkah: [
+      {
+        judul: "Kelas hari ini",
+        sub: "Selasa, 24 Desember",
+        catatan: {
+          judul: "Tutor membuka kelas, bukan daftar absen kertas",
+          isi: "Layar pertama menampilkan kelas yang jadwalnya hari ini beserta jumlah peserta. Tutor hanya melihat kelas di desanya sendiri.",
+          poin: [
+            "Jumlah peserta diambil dari data pendaftaran yang sudah ada.",
+            "Tutor tidak bisa melihat data induk warga — hanya kelas dan kehadiran.",
+            "Satu kelas bisa punya beberapa sesi."
+          ],
+          aturan: "Kebijakan <code>attendance_records_insert</code>: <code>kepala_pkbm</code>, <code>tutor</code>, <code>kader</code>, dan <code>recorded_by</code> harus pengguna yang login."
+        },
+        isi: `
+          <div class="kartu pilih" data-ke="1">
+            <h3>Paket B — Kejar Kesetaraan</h3>
+            <p>Tutor: Bu Retno · 14 peserta</p>
+            <div class="meta"><span class="pil">Sesi 8</span><span class="pil biru">16.00–18.00</span><span class="pil emas">Balai Dusun Krajan</span></div>
+          </div>
+          <div class="kartu pilih" data-ke="1">
+            <h3>Keterampilan — Menjahit</h3>
+            <p>Tutor: Bu Yati · 9 peserta</p>
+            <div class="meta"><span class="pil">Sesi 3</span><span class="pil biru">13.00–15.00</span><span class="pil emas">Rumah Kader</span></div>
+          </div>
+          <div class="kotak-info offline">Jaringan tidak stabil di lokasi. Kehadiran tetap bisa dicatat dan disinkronkan nanti.</div>
+        `,
+        aksi: [{ teks: "Buka daftar peserta", ke: 1 }]
+      },
+      {
+        judul: "Daftar peserta",
+        sub: "Paket B · Sesi 8",
+        catatan: {
+          judul: "Satu ketukan per peserta",
+          isi: "Tombol status berganti tiap ketukan: hadir → izin → alpa → kosong. Hitungan di atas ikut berubah supaya tutor tahu sisa yang belum dicatat.",
+          poin: [
+            "Tidak ada tombol simpan per peserta — semua tersimpan saat sinkronisasi.",
+            "Status hanya empat nilai: hadir, izin, sakit, alpa.",
+            "Peserta yang belum dicatat tidak dikirim sama sekali."
+          ],
+          aturan: "Kunci unik <code>(enrollment_id, session_date)</code> membuat satu peserta hanya punya satu status per tanggal."
+        },
+        isi: `
+          <div class="kartu" style="padding:12px 14px">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px">
+              <span>Sudah dicatat</span><b id="hitungHadir">0 dari 5</b>
+            </div>
+            <div class="abor emas"><span id="aborHadir" style="width:0%"></span></div>
+          </div>
+          <div id="daftarPeserta"></div>
+        `,
+        aksi: [{ teks: "Selesai & sinkronkan", ke: 2 }],
+        onRender: () => {
+          const peserta = [
+            ["Siti Rohmah", "Krajan"], ["Ahmad Fauzi", "Krajan"], ["Nur Aini", "Sumberrejo"],
+            ["Bagas Pratama", "Ngampel"], ["Wulan Sari", "Krajan"]
+          ];
+          const kotak = document.getElementById("daftarPeserta");
+          if (!kotak) return;
+          kotak.innerHTML = peserta.map(([nama, dusun], i) => `
+            <div class="peserta">
+              <div class="nama">${nama}<small>${dusun}</small></div>
+              <button class="penanda" data-peserta="${i}" data-status="">belum</button>
+            </div>`).join("");
+          const urutan = ["hadir", "izin", "alpa", ""];
+          const teks = { hadir: "hadir", izin: "izin", alpa: "alpa", "": "belum" };
+          kotak.querySelectorAll(".penanda").forEach((tombol) => {
+            tombol.addEventListener("click", () => {
+              const kini = tombol.dataset.status;
+              const berikut = urutan[(urutan.indexOf(kini) + 1) % urutan.length];
+              tombol.dataset.status = berikut;
+              tombol.textContent = teks[berikut];
+              const terisi = [...kotak.querySelectorAll(".penanda")].filter((b) => b.dataset.status !== "").length;
+              document.getElementById("hitungHadir").textContent = `${terisi} dari 5`;
+              document.getElementById("aborHadir").style.width = `${(terisi / 5) * 100}%`;
+            });
+          });
+        }
+      },
+      {
+        judul: "Sinkronisasi",
+        sub: "Mengirim 5 catatan",
+        catatan: {
+          judul: "Kiriman aman diulang",
+          isi: "Setiap catatan punya nomor urut perangkat. Kalau jaringan putus di tengah jalan, kiriman diulang dari nomor yang sama dan server mengenalinya sebagai duplikat — bukan data ganda.",
+          poin: [
+            "Kunci idempoten: <code>(device_id, local_seq)</code>.",
+            "Nama pencatat diambil dari token login, bukan dari isian aplikasi.",
+            "Yang gagal dikembalikan satu per satu beserta alasannya."
+          ],
+          aturan: "Endpoint <code>sync-ingest</code> + RPC <code>sync_record_event</code>; sudah diuji: kiriman ulang menghasilkan <code>duplikat: 1</code>."
+        },
+        isi: `
+          <div class="kartu">
+            <h3 style="margin-bottom:8px">Antrean perangkat</h3>
+            <div class="peserta"><div class="nama">Siti Rohmah<small>24 Des · hadir</small></div><span class="pil">siap</span></div>
+            <div class="peserta"><div class="nama">Ahmad Fauzi<small>24 Des · hadir</small></div><span class="pil">siap</span></div>
+            <div class="peserta"><div class="nama">Nur Aini<small>24 Des · izin</small></div><span class="pil">siap</span></div>
+            <div class="peserta"><div class="nama">Bagas Pratama<small>24 Des · alpa</small></div><span class="pil">siap</span></div>
+            <div class="peserta"><div class="nama">Wulan Sari<small>24 Des · hadir</small></div><span class="pil">siap</span></div>
+          </div>
+          <div id="hasilSinkron"></div>
+        `,
+        aksi: [{ teks: "Kirim sekarang", ke: 3, id: "kirim" }],
+        onRender: () => {}
+      },
+      {
+        judul: "Kehadiran terkirim",
+        sub: "5 catatan diterima",
+        catatan: {
+          judul: "Laporan langsung tersedia untuk kepala PKBM",
+          isi: "Setelah masuk, kehadiran langsung terpakai untuk peringatan peserta yang sering absen. Tutor tidak perlu mengirim rekap terpisah.",
+          poin: [
+            "Hasil: <code>diterima 5</code>, <code>duplikat 0</code>.",
+            "Kalau tombol kirim ditekan lagi, hasilnya <code>duplikat 5</code> — data tidak bertambah.",
+            "Riwayat kiriman tersimpan di <code>sync_events</code> dan bisa diaudit."
+          ],
+          aturan: "Warga hanya bisa membaca kehadiran dirinya sendiri; tutor membaca kelasnya."
+        },
+        isi: `
+          <div class="sukses">
+            <div class="tanda">${ikon.centang}</div>
+            <h3>Kehadiran tersimpan</h3>
+            <p>5 catatan diterima server pukul 17.58.</p>
+            <div class="kode">diterima 5 · duplikat 0 · gagal 0</div>
+          </div>
+          <div class="kotak-info aman" style="margin-top:16px">Peserta dengan 3 kali alpa berturut-turut akan muncul di daftar tindak lanjut kepala PKBM besok pagi.</div>
+        `,
+        aksi: [{ teks: "Mulai lagi", ke: 0, teksUlang: "Kembali ke daftar kelas" }]
+      }
+    ]
+  },
+
+  transaksi: {
+    label: "Input transaksi",
+    langkah: [
+      {
+        judul: "Pagu hari ini",
+        sub: "Desa Sumbermakmur · 2026",
+        catatan: {
+          judul: "Bendahara melihat sisa pagu sebelum mengetik",
+          isi: "Layar pembuka menampilkan realisasi per mata anggaran. Angka ini dihitung dari transaksi berstatus disetujui saja, jadi tidak pernah lebih besar dari kenyataan.",
+          poin: [
+            "Realisasi hanya menghitung transaksi <code>disetujui</code>.",
+            "Warga bisa melihat ringkasan anggaran — transparansi bukan fitur tambahan.",
+            "Vendor dan nota adalah bagian dari bukti, bukan lampiran opsional."
+          ],
+          aturan: "View <code>v_budget_realisasi</code>; kebijakan baca anggaran berlaku untuk seluruh staf dan warga desa."
+        },
+        isi: `
+          <div class="kartu">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px"><span>Pagu 2026</span><b class="angka">Rp 1.240.000.000</b></div>
+            <div class="abor"><span style="width:64%"></span></div>
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--tinta-lembut)">
+              <span class="angka">Realisasi Rp 793.600.000</span><span class="angka">Sisa Rp 446.400.000</span>
+            </div>
+          </div>
+          <div class="kartu pilih" data-ke="1">
+            <h3>1.1.01 · Honor tutor</h3>
+            <p class="angka">Pagu Rp 10.000.000 · realisasi Rp 7.200.000</p>
+            <div class="abor emas" style="margin-top:8px"><span style="width:72%"></span></div>
+          </div>
+          <div class="kartu pilih" data-ke="1">
+            <h3>1.1.02 · Alat tulis & bahan</h3>
+            <p class="angka">Pagu Rp 5.000.000 · realisasi Rp 1.500.000</p>
+            <div class="abor emas" style="margin-top:8px"><span style="width:30%"></span></div>
+          </div>
+        `,
+        aksi: [{ teks: "Buat transaksi baru", ke: 1 }]
+      },
+      {
+        judul: "Rincian transaksi",
+        sub: "Draf",
+        catatan: {
+          judul: "Nota difoto, hash-nya disimpan",
+          isi: "Bendahara mengisi rincian dan memotret nota. Aplikasi menghitung sidik jari berkas (SHA-256) supaya bukti tidak bisa ditukar belakangan tanpa ketahuan.",
+          poin: [
+            "Nilai harus lebih dari nol dan tidak melebihi sisa pagu.",
+            "Setiap transaksi wajib punya nomor dokumen unik per desa.",
+            "Selama berstatus draf, bendahara masih bebas mengubah."
+          ],
+          aturan: "Kebijakan <code>transactions_insert</code>: hanya <code>bendahara</code> dan <code>requested_by = auth.uid()</code>."
+        },
+        isi: `
+          <div class="grup baris-dua">
+            <div><label class="bidang">Tanggal</label><input class="isian" type="date" value="2026-12-24"></div>
+            <div><label class="bidang">Nomor dokumen</label><input class="isian" value="TU-2026-0142"></div>
+          </div>
+          <div class="grup">
+            <label class="bidang">Uraian</label>
+            <input class="isian" value="Honor tutor Paket B — Desember">
+          </div>
+          <div class="grup">
+            <label class="bidang">Mata anggaran</label>
+            <select class="isian"><option>1.1.01 · Honor tutor</option><option>1.1.02 · Alat tulis</option></select>
+          </div>
+          <div class="grup">
+            <label class="bidang">Nilai (Rp)</label>
+            <input class="isian angka" id="nilai" inputmode="numeric" value="1200000">
+          </div>
+          <div class="kartu" style="display:flex; justify-content:space-between; align-items:center; padding:11px 13px">
+            <div style="font-size:12.5px"><b>Nota_142.jpg</b><br><small style="color:var(--tinta-lembut)">sha256 9f2c…41ab</small></div>
+            <span class="pil">terlampir</span>
+          </div>
+          <div id="peringatanPagu"></div>
+        `,
+        aksi: [{ teks: "Periksa & ajukan", ke: 2 }],
+        onRender: () => {
+          const nilai = document.getElementById("nilai");
+          if (!nilai) return;
+          const periksa = () => {
+            const n = Number(String(nilai.value).replace(/\D/g, ""));
+            const kotak = document.getElementById("peringatanPagu");
+            const sisa = 10000000 - 7200000;
+            if (!n) kotak.innerHTML = `<div class="kotak-info bahaya">Nilai wajib diisi.</div>`;
+            else if (n > sisa) kotak.innerHTML = `<div class="kotak-info bahaya">Melebihi sisa pagu (Rp ${sisa.toLocaleString("id-ID")}). Perlu alasan tertulis dan persetujuan kepala desa.</div>`;
+            else kotak.innerHTML = `<div class="kotak-info aman">Sisa pagu setelah transaksi ini: Rp ${(sisa - n).toLocaleString("id-ID")}.</div>`;
+          };
+          nilai.addEventListener("input", periksa);
+          periksa();
+        }
+      },
+      {
+        judul: "Ajukan untuk verifikasi",
+        sub: "Pemisahan tugas",
+        catatan: {
+          judul: "Yang mengajukan tidak boleh menyetujui",
+          isi: "Setelah diajukan, bendahara tidak bisa mengubah nominal lagi. Penyetuju harus orang lain, dan aturan itu dijaga database — bukan sekadar tombol yang disembunyikan.",
+          poin: [
+            "Pemohon yang mencoba menyetujui akan ditolak trigger.",
+            "Perubahan setelah diajukan mengembalikan 0 baris.",
+            "Penolakan wajib disertai catatan."
+          ],
+          aturan: "Trigger <code>trg_sod</code> dan kebijakan <code>transactions_update</code> (hanya draf milik sendiri). Sudah diuji: <em>“Pemohon tidak boleh menyetujui transaksi sendiri”</em>."
+        },
+        isi: `
+          <div class="kartu">
+            <h3 class="angka">Rp 1.200.000</h3>
+            <p>Honor tutor Paket B — Desember · TU-2026-0142</p>
+            <div class="meta"><span class="pil">1.1.01</span><span class="pil biru">Nota 1 lampiran</span></div>
+          </div>
+          <div class="kartu"><p><b>Pemohon:</b> Sulastri (bendahara)<br><b>Penyetuju:</b> Hariyanto (verifikator)<br><b>Sisa pagu setelah ini:</b> <span class="angka">Rp 1.600.000</span></p></div>
+          <div class="kotak-info offline">Setelah diajukan, nominal tidak bisa diubah. Pembatalan dilakukan lewat status, bukan penghapusan.</div>
+        `,
+        aksi: [{ teks: "Ajukan sekarang", ke: 3 }]
+      },
+      {
+        judul: "Menunggu verifikasi",
+        sub: "Diajukan 14.07",
+        catatan: {
+          judul: "Jejak yang tidak bisa dihapus",
+          isi: "Transaksi masuk ke antrean verifikator, tercatat di audit log, dan siap diposting ke buku besar setelah disetujui. Jurnalnya berantai hash sehingga koreksi hanya bisa lewat jurnal pembalik.",
+          poin: [
+            "Posting jurnal hanya lewat fungsi server — tidak ada jalur tulis langsung.",
+            "Transaksi yang sudah diposting tidak bisa diposting ulang.",
+            "Setiap entri membawa <code>prev_hash</code>, dan pemeriksa rantai tersedia untuk auditor."
+          ],
+          aturan: "RPC <code>post_ledger_entry</code> dan <code>reverse_ledger_entry</code>. Diuji: 3 baris jurnal, debit = kredit, posting ulang ditolak, rantai hash utuh setelah pembalikan."
+        },
+        isi: `
+          <div class="sukses">
+            <div class="tanda">${ikon.centang}</div>
+            <h3>Transaksi diajukan</h3>
+            <p>Menunggu verifikasi Hariyanto. Bendahara akan diberi tahu bila ditolak.</p>
+            <div class="kode">TU-2026-0142 · diajukan</div>
+          </div>
+          <div class="kotak-info aman" style="margin-top:16px">Setelah disetujui, jurnal debit <b>1.1.01</b> dan kredit <b>1.1.02 (kas)</b> diposting otomatis sebesar Rp 1.200.000.</div>
+        `,
+        aksi: [{ teks: "Mulai lagi", ke: 0, teksUlang: "Kembali ke pagu" }]
+      }
+    ]
+  }
+};
+
+const keadaan = { alur: "daftar", langkah: 0 };
+const tabEl = document.getElementById("tab");
+
+Object.entries(alur).forEach(([kunci, isi]) => {
+  const tombol = document.createElement("button");
+  tombol.textContent = isi.label;
+  tombol.setAttribute("role", "tab");
+  tombol.addEventListener("click", () => {
+    keadaan.alur = kunci;
+    keadaan.langkah = 0;
+    gambar();
+  });
+  tabEl.appendChild(tombol);
+});
+
+function gambar() {
+  const paket = alur[keadaan.alur];
+  const langkah = paket.langkah[keadaan.langkah];
+
+  [...tabEl.children].forEach((b, i) => {
+    b.setAttribute("aria-selected", String(Object.keys(alur)[i] === keadaan.alur));
+  });
+
+  document.getElementById("judulLayar").innerHTML =
+    `${langkah.judul}<small>${langkah.sub}</small>`;
+  document.getElementById("isi").innerHTML = langkah.isi;
+
+  const kaki = document.getElementById("kaki");
+  kaki.innerHTML = "";
+  (langkah.aksi || []).forEach((aksi) => {
+    const tombol = document.createElement("button");
+    tombol.className = "tombol";
+    tombol.textContent = aksi.teks;
+    if (aksi.butuhSetuju) tombol.disabled = true;
+    tombol.addEventListener("click", () => {
+      // animasi singkat untuk alur sinkronisasi
+      if (keadaan.alur === "hadir" && aksi.id === "kirim") {
+        tombol.textContent = "Mengirim…";
+        tombol.disabled = true;
+        setTimeout(() => { keadaan.langkah = aksi.ke; gambar(); }, 900);
+        return;
+      }
+      keadaan.langkah = aksi.ke;
+      gambar();
+    });
+    kaki.appendChild(tombol);
+  });
+  if (keadaan.langkah === paket.langkah.length - 1) {
+    const ulang = document.createElement("button");
+    ulang.className = "tautan";
+    ulang.textContent = "kembali ke awal alur";
+    ulang.addEventListener("click", () => { keadaan.langkah = 0; gambar(); });
+    kaki.appendChild(ulang);
+  }
+
+  document.getElementById("kembali").disabled = keadaan.langkah === 0;
+
+  // panel catatan
+  const total = paket.langkah.length;
+  document.getElementById("jejak").innerHTML =
+    paket.langkah.map((_, i) => `<span class="${i <= keadaan.langkah ? "aktif" : ""}"></span>`).join("");
+  document.getElementById("labelLangkah").textContent = `Langkah ${keadaan.langkah + 1} dari ${total}`;
+  document.getElementById("judulCatatan").textContent = langkah.catatan.judul;
+  document.getElementById("isiCatatan").textContent = langkah.catatan.isi;
+  document.getElementById("poinCatatan").innerHTML =
+    langkah.catatan.poin.map((p) => `<li>${p}</li>`).join("");
+  document.getElementById("aturanCatatan").innerHTML = langkah.catatan.aturan;
+
+  // status bar menyesuaikan konteks
+  const jaringan = document.getElementById("jaringan");
+  if (keadaan.alur === "hadir") {
+    jaringan.innerHTML = `<span class="offline">offline</span> · 68%`;
+  } else {
+    jaringan.textContent = "4G · 82%";
+  }
+  document.getElementById("jam").textContent =
+    keadaan.alur === "hadir" ? "17.58" : keadaan.alur === "transaksi" ? "14.07" : "07.42";
+
+  // interaksi tambahan per layar
+  if (langkah.onRender) langkah.onRender();
+
+  document.querySelectorAll("[data-ke]").forEach((el) => {
+    el.addEventListener("click", () => { keadaan.langkah = Number(el.dataset.ke); gambar(); });
+  });
+
+  if (langkah.aksi && langkah.aksi[0] && langkah.aksi[0].butuhSetuju) {
+    const setuju = document.getElementById("setuju");
+    const tombol = kaki.querySelector(".tombol");
+    if (setuju && tombol) {
+      setuju.addEventListener("change", () => { tombol.disabled = !setuju.checked; });
+    }
+  }
+}
+
+document.getElementById("kembali").addEventListener("click", () => {
+  if (keadaan.langkah > 0) { keadaan.langkah -= 1; gambar(); }
+});
+
+gambar();
+</script>
+</body>
+</html>
