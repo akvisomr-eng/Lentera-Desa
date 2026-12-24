@@ -1,14 +1,8 @@
 name: ci
 
-# Pemeriksaan cepat setiap push: aplikasi tetap sinkron dengan sumbernya,
-# migrasi tetap rapi, tidak ada kredensial yang ikut ter-commit, dan setiap
-# aksi di Edge Function app-api benar-benar punya RPC di migrasi.
-#
-# Logikanya ada di scripts/cek_*.py supaya bisa dijalankan di komputer sendiri:
-#   python3 scripts/build_app.py --cek
-#   python3 scripts/cek_migrasi.py
-#   python3 scripts/cek_rahasia.py
-#   python3 scripts/cek_rpc.py
+# Pemeriksaan mutu setiap push. Sengaja MANDIRI: logikanya ditanam di dalam berkas
+# ini, sehingga workflow tidak bergantung pada berkas lain yang harus diunggah
+# terpisah. Hanya scripts/build_app.py yang dipakai, dan berkas itu sudah ada.
 on:
   push:
   pull_request:
@@ -23,11 +17,76 @@ jobs:
       - name: Berkas tunggal aplikasi sinkron dengan sumbernya
         run: python3 scripts/build_app.py --cek
 
-      - name: Migrasi berversi 14 digit, unik, dan berurutan
-        run: python3 scripts/cek_migrasi.py
+      - name: Migrasi rapi, tidak ada kredensial, setiap aksi punya RPC
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys
 
-      - name: Tidak ada kredensial rahasia yang ikut ter-commit
-        run: python3 scripts/cek_rahasia.py
+          gagal = []
 
-      - name: Setiap aksi app-api punya RPC di migrasi
-        run: python3 scripts/cek_rpc.py
+          # ---- 1. migrasi: 14 digit, unik, berurutan
+          berkas = sorted(pathlib.Path("supabase/migrations").glob("*.sql"))
+          versi = [b.name.split("_")[0] for b in berkas]
+          if not berkas:
+              gagal.append("tidak ada migrasi")
+          else:
+              if not all(re.fullmatch(r"\d{14}", v) for v in versi):
+                  gagal.append("ada nama migrasi yang versinya bukan 14 digit")
+              if len(set(versi)) != len(versi):
+                  gagal.append("ada dua migrasi dengan versi sama")
+              if versi != sorted(versi):
+                  gagal.append("nama migrasi tidak berurutan")
+              print(f"migrasi          : {len(berkas)} berkas, versi unik & berurutan")
+
+          # ---- 2. tidak ada kredensial rahasia
+          pola = [
+              (r"service_role_key", "nama kolom kunci service role"),
+              (r"SUPABASE_SERVICE_ROLE", "nama env service role"),
+              (r"sb_secret_[A-Za-z0-9]", "kunci secret Supabase"),
+              (r"ghp_[A-Za-z0-9]{20,}", "token GitHub klasik"),
+              (r"github_pat_[A-Za-z0-9_]{20,}", "token GitHub fine-grained"),
+              (r"sk-[A-Za-z0-9]{20,}", "kunci API bergaya OpenAI"),
+              (r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "kunci privat"),
+              (r'"role"\s*:\s*"service_role"', "JWT berklaim service_role"),
+          ]
+          daftar = [b for b in subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split("\n") if b]
+          temuan, diperiksa = [], 0
+          for nama in daftar:
+              # dilewati: berkas workflow memuat pola ini sebagai teks, dan
+              # lentera-ekstra-cek/ adalah sisa percobaan jalur unggah yang salah
+              # (skripnya memuat pola sebagai teks sehingga terbaca sebagai temuan).
+              if nama.startswith(".github/workflows/") or nama.startswith("lentera-ekstra-cek/"):
+                  continue
+              try:
+                  teks = pathlib.Path(nama).read_text(encoding="utf-8", errors="ignore")
+              except Exception:
+                  continue
+              diperiksa += 1
+              for p, ket in pola:
+                  for cocok in re.finditer(p, teks):
+                      baris = teks[: cocok.start()].count("\n") + 1
+                      temuan.append(f"{nama}:{baris} — {ket}")
+          if temuan:
+              gagal.append("pola kredensial ditemukan:\n  " + "\n  ".join(temuan))
+          else:
+              print(f"kredensial       : {diperiksa} berkas bersih")
+
+          # ---- 3. setiap aksi app-api punya RPC di migrasi
+          fungsi = pathlib.Path("supabase/functions/app-api/index.ts").read_text(encoding="utf-8")
+          rpc = sorted(set(re.findall(r'rpc:\s*"([a-z_]+)"', fungsi)))
+          migrasi = "\n".join(p.read_text(encoding="utf-8") for p in pathlib.Path("supabase/migrations").glob("*.sql"))
+          hilang = [n for n in rpc if not re.search(rf"function\s+public\.{n}\s*\(", migrasi)]
+          if not rpc:
+              gagal.append("tidak ada aksi terbaca dari app-api/index.ts")
+          elif hilang:
+              gagal.append("RPC belum ada di migrasi: " + ", ".join(hilang))
+          else:
+              print(f"aksi app-api     : {len(rpc)} aksi, semua RPC ditemukan")
+
+          if gagal:
+              print()
+              for g in gagal:
+                  print("GAGAL:", g)
+              sys.exit(1)
+          print("\nsemua pemeriksaan lulus")
+          PY
