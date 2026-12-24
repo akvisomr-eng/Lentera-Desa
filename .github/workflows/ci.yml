@@ -1,103 +1,14 @@
-name: deploy
-
-# Fungsi Edge di-deploy otomatis setiap ada perubahan pada supabase/functions/.
-# Migrasi TIDAK dijalankan otomatis: `supabase db push` yang terlanjur jalan bisa
-# menata ulang skema produksi. Migrasi hanya lewat tombol "Run workflow" dengan
-# push_migrations dicentang.
-on:
-  push:
-    branches: [main]
-    paths:
-      - "supabase/functions/**"
-      - ".github/workflows/deploy.yml"
-  workflow_dispatch:
-    inputs:
-      push_migrations:
-        description: "Terapkan migrasi baru (supabase db push)"
-        type: boolean
-        default: false
-
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: false
-
-jobs:
-  fungsi:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Periksa secret
-        id: cek
-        env:
-          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-        run: |
-          if [ -z "$TOKEN" ] || [ -z "$REF" ]; then
-            echo "siap=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Secret SUPABASE_ACCESS_TOKEN / SUPABASE_PROJECT_REF belum dipasang."\
-            "Jalankan scripts/Connect-Lentera.ps1 -Action Secrets di komputer Anda."
-          else
-            echo "siap=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: supabase/setup-cli@v1
-        if: steps.cek.outputs.siap == 'true'
-        with:
-          version: latest
-
-      - name: Deploy app-api
-        if: steps.cek.outputs.siap == 'true'
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          supabase functions deploy app-api \
-            --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
-
-      - name: Deploy sync-ingest
-        if: steps.cek.outputs.siap == 'true'
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          supabase functions deploy sync-ingest \
-            --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
-
-      - name: Deploy verify-credential
-        if: steps.cek.outputs.siap == 'true'
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          # verifikasi publik dipanggil tanpa login, jadi JWT tidak diverifikasi
-          supabase functions deploy verify-credential --no-verify-jwt \
-            --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
-
-  migrasi:
-    if: github.event_name == 'workflow_dispatch' && inputs.push_migrations
-    runs-on: ubuntu-latest
-    environment: migrasi
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
-      - name: Tampilkan rencana migrasi (dry run)
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: |
-          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
-          supabase db push --dry-run
-
-      - name: Terapkan migrasi
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: supabase db push
-
 name: ci
 
+# Pemeriksaan cepat setiap push: aplikasi tetap sinkron dengan sumbernya,
+# migrasi tetap rapi, tidak ada kredensial yang ikut ter-commit, dan setiap
+# aksi di Edge Function app-api benar-benar punya RPC di migrasi.
+#
+# Logikanya ada di scripts/cek_*.py supaya bisa dijalankan di komputer sendiri:
+#   python3 scripts/build_app.py --cek
+#   python3 scripts/cek_migrasi.py
+#   python3 scripts/cek_rahasia.py
+#   python3 scripts/cek_rpc.py
 on:
   push:
   pull_request:
@@ -112,40 +23,11 @@ jobs:
       - name: Berkas tunggal aplikasi sinkron dengan sumbernya
         run: python3 scripts/build_app.py --cek
 
-      - name: Migrasi berurutan dan tidak ada versi kembar
-        run: |
-          python3 - <<'PY'
-          import pathlib, re, sys
-          berkas = sorted(pathlib.Path("supabase/migrations").glob("*.sql"))
-          versi = [b.name.split("_")[0] for b in berkas]
-          if len(set(versi)) != len(versi):
-              sys.exit("ada dua migrasi dengan versi sama")
-          if versi != sorted(versi):
-              sys.exit("nama migrasi tidak berurutan")
-          if not re.fullmatch(r"\d{14}", versi[0] and versi[0]):
-              sys.exit("versi migrasi harus 14 digit")
-          print(f"{len(berkas)} migrasi, versi unik dan berurutan")
-          PY
+      - name: Migrasi berversi 14 digit, unik, dan berurutan
+        run: python3 scripts/cek_migrasi.py
 
-      - name: Tidak ada kredensial yang ikut ter-commit
-        run: |
-          pola='(service_role_key|SUPABASE_SERVICE_ROLE|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
-          if grep -rInE "$pola" --exclude-dir=.git --exclude-dir=node_modules .; then
-            echo "::error::pola kredensial ditemukan di repo"
-            exit 1
-          fi
-          echo "bersih"
+      - name: Tidak ada kredensial rahasia yang ikut ter-commit
+        run: python3 scripts/cek_rahasia.py
 
-      - name: Setiap RPC di dokumen ada di migrasi
-        run: |
-          python3 - <<'PY'
-          import pathlib, re
-          migrasi = "\n".join(p.read_text(encoding="utf-8") for p in pathlib.Path("supabase/migrations").glob("*.sql"))
-          doc = pathlib.Path("docs/api.md").read_text(encoding="utf-8")
-          nama = sorted(set(re.findall(r"`([a-z_]+)\(", doc)))
-          hilang = [n for n in nama if f"function public.{n}" not in migrasi and f"function {n}" not in migrasi]
-          print(f"{len(nama)} RPC disebut di docs/api.md")
-          if hilang:
-              print("belum ada di migrasi:", ", ".join(hilang))
-              raise SystemExit(1)
-          PY
+      - name: Setiap aksi app-api punya RPC di migrasi
+        run: python3 scripts/cek_rpc.py
