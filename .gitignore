@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+__pycache__/
+.DS_Store
+
+# Jangan pernah commit kredensial
+.env
+.env.*
+*.pem
+*.key
+
+# Keluaran Supabase CLI
+supabase/.branches/
+supabase/.temp/
+artifacts/*.bundle
