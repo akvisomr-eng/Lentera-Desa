@@ -21,12 +21,12 @@ Database: Supabase (PostgreSQL 17 + PostGIS), region `ap-southeast-1`.
 | v0.7.2–v0.7.4 — pembalik kredit: koreksi SKK tanpa merusak append-only (16 uji lulus) | terpasang |
 | v0.7.5–v0.7.6 — menutup kebijakan lama yang membocorkan bukti belajar (66 uji RLS per peran lulus) | terpasang |
 | **Dasbor manajemen PKBM & desa** (`app/`, 22 layar, mode demo) | jalan |
-| **Fungsi Edge `app-api`** — jalur tulis tunggal aplikasi ke 23 RPC (17 uji HTTP + 24 uji alur v0.7 lulus) | terpasang |
+| **Fungsi Edge `app-api`** — jalur tulis tunggal aplikasi ke 24 aksi RPC (17 uji HTTP + 24 uji alur v0.7 + 66 uji RLS per peran lulus) | terpasang |
 | Dasbor tersambung ke Supabase: login, baca surat/pengaduan/aset lewat RLS, tulis lewat `app-api` | jalan |
 | Prototipe tiga alur prioritas | `prototype/index.html` |
 | Aplikasi menulis ke data nyata (CRUD dari peramban) | belum — semua tulis tetap lewat RPC |
 
-Proyek Supabase: `lhhqqffnxnqlgzjgsaua` — **66 tabel**, **160 kebijakan RLS**, **8 view**, **18 migrasi**,
+Proyek Supabase: `lhhqqffnxnqlgzjgsaua` — **66 tabel**, **159 kebijakan RLS**, **8 view**, **18 migrasi**,
 46 fungsi milik aplikasi. Saat ini **kosong dari data** (hanya kerangka kompetensi nasional Fase D:
 1 kerangka, 5 kompetensi, 5 rubrik 4-level, 15 indikator); semua data
 di dasbor adalah contoh yang tinggal di dalam berkas aplikasi.
@@ -78,6 +78,7 @@ Skrip membuat desa uji, enam pengguna uji, dan data contoh **di dalam satu trans
 | 20261224080000 | v0_4_transaksi_sertifikat | RPC transaksi (buat, rincian, ajukan, putuskan, batal), RPC sertifikat (terbit, cabut); kebijakan tulis langsung dicabut |
 | 20261224090000 | v0_4_1_update_draft | `transaction_update_draft` — perbaikan draf oleh pemohon |
 | 20261224100000 | v0_5_pkbm_lms | tipe `lesson_kind`/`question_kind`/`attempt_status`; `course_sessions`, `modules`, `lessons`, `lesson_progress`, `quizzes`, `questions`, `question_options`, `quiz_attempts`, `attempt_answers`; RPC `quiz_paper`/`quiz_start`/`quiz_answer`/`quiz_submit`/`lesson_complete`; view `v_course_progress` |
+| 20261224110000 | v0_6_desa_modul | `village_officials`, `assets`, `asset_logs`, `letters`, `complaints`, `plan_items`; RPC `letter_issue`/`complaint_respond`/`asset_dispose`; view `v_asset_summary` |
 | 20261224120000 | v0_7_kompetensi_perpustakaan | 10 tabel kompetensi/bukti/kredit/RPL/perpustakaan, 9 RPC, 2 view, 20 kebijakan |
 | 20261224130000 | v0_7_1_seed_kerangka_fase_d | benih kerangka Fase D (5 kompetensi, 5 rubrik/20 level, 15 indikator), idempoten |
 | 20261224140000 | v0_7_2_pembalik_kredit | `credit_ledger.pembalik_dari`, constraint tanda SKK, `credit_reverse`, view rapor dihitung ulang |
@@ -85,7 +86,6 @@ Skrip membuat desa uji, enam pengguna uji, dan data contoh **di dalam satu trans
 | 20261224160000 | v0_7_4_penjaga_pembalik | trigger `credit_ledger_cek_pembalik`: sejenis, bukan pembalik, nilai tepat kebalikan |
 | 20261224170000 | v0_7_5_sempitkan_kebijakan_evidence | tiga kebijakan lama `evidence` disempitkan ke baris warisan + trigger `evidence_cek_pemilik` |
 | 20261224180000 | v0_7_6_penjaga_bukti_hanya_jalur_peramban | penjagaan bukti hanya untuk jalur peramban, supaya migrasi & service role tetap jalan |
-| 20261224110000 | v0_6_desa_modul | `village_officials`, `assets`, `asset_logs`, `letters`, `complaints`, `plan_items`; RPC `letter_issue`/`complaint_respond`/`asset_dispose`; view `v_asset_summary` |
 
 ## Yang sengaja belum dibuat
 
