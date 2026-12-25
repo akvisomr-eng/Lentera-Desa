@@ -247,6 +247,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 const PIL = {
   menunggu: ["emas", "menunggu verifikasi"], disetujui: ["biru", "disetujui"], diposting: ["hijau", "diposting"],
+  diajukan: ["emas", "diajukan"], dibatalkan: ["abu", "dibatalkan"],
   ditolak: ["merah", "ditolak"], draf: ["abu", "draf"], terbit: ["hijau", "terbit"], selesai: ["hijau", "selesai"],
   diproses: ["emas", "diproses"], baru: ["biru", "baru"], aktif: ["hijau", "aktif"], ditinjau: ["emas", "ditinjau"],
   dicabut: ["merah", "dicabut"], lulus: ["hijau", "lulus"], cuti: ["emas", "cuti"], usulan: ["emas", "usulan"],
@@ -375,6 +376,7 @@ const SESI = {
 
 const NYATA = {
   surat: [], pengaduan: [], aset: [], kuis: [],
+  transaksi: [], sertifikat: [], tahunAnggaran: [], mataAnggaran: [], pendaftaran: [],
   rapor: [], progres: [], pustaka: [], evidence: [], klaim: [],
   kompetensiGalat: "", galat: "", dimuat: false,
 };
@@ -417,6 +419,35 @@ async function muatNyata() {
           }))
         : [];
     } catch { NYATA.kuis = []; }
+    try {
+      const [rt, rc, ry, rl, re, rr] = await Promise.all([
+        fetch(SESI.url + "/rest/v1/transactions?select=id,nomor_dokumen,tanggal,uraian,nilai,status,catatan_status&order=tanggal.desc&limit=100", { headers: kepalaNyata() }),
+        fetch(SESI.url + "/rest/v1/credentials?select=id,nomor,judul,status,issued_at,revoke_reason,resident_id&order=issued_at.desc&limit=100", { headers: kepalaNyata() }),
+        fetch(SESI.url + "/rest/v1/budget_years?select=id,tahun,status&order=tahun.desc&limit=20", { headers: kepalaNyata() }),
+        fetch(SESI.url + "/rest/v1/budget_lines?select=id,budget_year_id,kode_rekening,uraian,pagu&order=kode_rekening.asc&limit=300", { headers: kepalaNyata() }),
+        fetch(SESI.url + "/rest/v1/enrollments?select=id,resident_id,status&status=eq.aktif&limit=200", { headers: kepalaNyata() }),
+        fetch(SESI.url + "/rest/v1/residents?select=id,nama&limit=400", { headers: kepalaNyata() }),
+      ]);
+      NYATA.transaksi = rt.ok ? (await rt.json()).map((r) => ({
+        id: r.id, nomor: r.nomor_dokumen, tanggal: r.tanggal || "2026-01-01",
+        uraian: r.uraian, nilai: Number(r.nilai || 0), status: r.status,
+        catatan: r.catatan_status || "",
+      })) : [];
+      NYATA.tahunAnggaran = ry.ok ? await ry.json() : [];
+      NYATA.mataAnggaran = rl.ok ? (await rl.json()).map((r) => ({
+        id: r.id, tahunId: r.budget_year_id, kode: r.kode_rekening, uraian: r.uraian, pagu: Number(r.pagu || 0),
+      })) : [];
+      const namaWarga = new Map();
+      if (rr.ok) for (const r of await rr.json()) namaWarga.set(r.id, r.nama);
+      NYATA.pendaftaran = re.ok ? (await re.json()).map((r) => ({
+        id: r.id, nama: namaWarga.get(r.resident_id) || "Peserta",
+      })) : [];
+      NYATA.sertifikat = rc.ok ? (await rc.json()).map((r) => ({
+        id: r.id, nomor: r.nomor, judul: r.judul, status: r.status,
+        terbit: String(r.issued_at || "").slice(0, 10), catatan: r.revoke_reason || "",
+        nama: namaWarga.get(r.resident_id) || "—",
+      })) : [];
+    } catch { /* data tambahan bersifat pelengkap; layar tetap memakai data contoh */ }
     await muatKompetensiNyata();
     NYATA.dimuat = true;
     NYATA.galat = "";
@@ -464,6 +495,8 @@ async function aksiNyata(nama, params) {
 const suratData = () => (SESI.aktif ? NYATA.surat : D.surat);
 const aduanData = () => (SESI.aktif ? NYATA.pengaduan : D.pengaduan);
 const asetData = () => (SESI.aktif ? NYATA.aset : D.aset);
+const transaksiData = () => (SESI.aktif ? NYATA.transaksi : D.transaksi);
+const sertifikatData = () => (SESI.aktif ? NYATA.sertifikat : D.sertifikat);
 
 function kosong(judul, ket) {
   return `<div class="kosong"><b style="display:block;color:var(--ink-2);margin-bottom:4px">${judul}</b>${ket}</div>`;
@@ -1087,28 +1120,38 @@ V.kehadiran = () => `
     </section>
   </div>`;
 
-V.sertifikat = () => `
+V.sertifikat = () => {
+  const data = sertifikatData();
+  const aktif = data.filter((s) => s.status === "aktif").length;
+  return `
   <section class="kartu">
     <div class="baris-aksi" style="margin-bottom:12px">
-      <button class="tombol utama" data-aksi="demo" data-pesan="Mode demo: penerbitan memakai RPC issue_credential di server.">Terbitkan sertifikat</button>
-      <button class="tombol" data-aksi="demo" data-pesan="Mode demo: halaman verifikasi publik ada di /verify-credential.">Buka verifikasi publik</button>
+      <button class="tombol utama" data-aksi="${SESI.aktif ? "sertifikat-terbit" : "demo"}" ${SESI.aktif ? "" : 'data-pesan="Mode demo: penerbitan memakai RPC issue_credential di server."'}>Terbitkan sertifikat</button>
+      <button class="tombol" data-aksi="demo" data-pesan="Verifikasi publik memakai fungsi verify-credential yang menerima nomor sertifikat tanpa login.">Buka verifikasi publik</button>
+      <span class="pil hijau">${aktif} aktif</span>
+      <span class="pil merah">${data.filter((s) => s.status === "dicabut").length} dicabut</span>
     </div>
     <div class="tabel-bungkus">
       <table>
         <thead><tr><th>Nomor</th><th>Penerima</th><th>Sertifikat</th><th>Terbit</th><th>Status</th><th></th></tr></thead>
         <tbody>
-          ${D.sertifikat.map((s) => `<tr>
+          ${data.length === 0 ? `<tr><td colspan="6">${kosong("Belum ada sertifikat", SESI.aktif ? "Tabel credentials kosong untuk desa Anda." : "Mode demo.")}</td></tr>` : ""}
+          ${data.map((s) => `<tr>
             <td><b>${esc(s.nomor)}</b></td><td>${esc(s.nama)}</td><td>${esc(s.judul)}</td><td>${tgl(s.terbit)}</td>
             <td>${pil(s.status)}${s.catatan ? `<div style="font-size:11px;color:var(--ink-3)">${esc(s.catatan)}</div>` : ""}</td>
-            <td><button class="tombol kecil" data-aksi="demo" data-pesan="Mode demo: verifikasi publik memakai RPC verify_credential.">Verifikasi</button></td>
+            <td>${s.status === "aktif" && SESI.aktif && s.id
+              ? `<button class="tombol kecil" data-aksi="sertifikat-cabut" data-id="${esc(s.id)}" data-nomor="${esc(s.nomor)}">Cabut</button>`
+              : `<button class="tombol kecil" data-aksi="demo" data-pesan="Verifikasi publik memakai RPC verify_credential: siapa pun bisa memeriksa nomor tanpa login.">Verifikasi</button>`}</td>
           </tr>`).join("")}
         </tbody>
       </table>
     </div>
     <div class="catatan" style="margin-top:12px">
       Nomor sertifikat dibuat di server dengan kunci agar dua penerbitan tidak bertabrakan. Sertifikat tidak pernah dihapus — hanya dicabut, dan status cabut terlihat oleh publik.
+      ${SESI.aktif ? "Pencabutan wajib disertai alasan; nomor tetap tidak pernah dipakai ulang." : ""}
     </div>
   </section>`;
+};
 
 V.anggaran = () => {
   const total = D.anggaran.reduce((s, a) => s + a.pagu, 0);
@@ -1144,31 +1187,58 @@ V.anggaran = () => {
   </section>`;
 };
 
-V.transaksi = () => `
+V.transaksi = () => {
+  const data = transaksiData();
+  const menunggu = data.filter((t) => t.status === "diajukan" || t.status === "menunggu").length;
+  const disetujui = data.filter((t) => t.status === "disetujui").length;
+  return `
   <section class="kartu">
     <div class="baris-aksi" style="margin-bottom:12px">
-      <button class="tombol utama" data-aksi="demo" data-pesan="Mode demo: draf dibuat lewat RPC transaction_create_draft.">+ Transaksi</button>
-      <span class="pil emas">3 menunggu verifikasi</span>
-      <span class="pil hijau">2 terposting</span>
+      <button class="tombol utama" data-aksi="${SESI.aktif ? "transaksi-baru" : "demo"}" ${SESI.aktif ? "" : 'data-pesan="Mode demo: draf dibuat lewat RPC transaction_create_draft."'}>+ Transaksi</button>
+      <span class="pil emas">${menunggu} menunggu verifikasi</span>
+      <span class="pil biru">${disetujui} siap diposting</span>
     </div>
     <div class="tabel-bungkus">
       <table>
-        <thead><tr><th>Nomor</th><th>Tanggal</th><th>Uraian</th><th>Rekening</th><th class="angka">Nilai</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Nomor</th><th>Tanggal</th><th>Uraian</th><th class="angka">Nilai</th><th>Status</th><th style="width:26%">Tindakan</th></tr></thead>
         <tbody>
-          ${D.transaksi.map((t) => `<tr>
+          ${data.length === 0 ? `<tr><td colspan="6">${kosong("Belum ada transaksi", SESI.aktif ? "Tabel transactions kosong untuk desa Anda — mulai dengan tombol + Transaksi." : "Mode demo.")}</td></tr>` : ""}
+          ${data.map((t) => `<tr>
             <td><b>${esc(t.nomor)}</b></td><td>${tgl(t.tanggal)}</td>
-            <td>${esc(t.uraian)}<div style="font-size:11px;color:var(--ink-3)">${esc(t.pemohon)} → ${esc(t.penyetuju)}</div></td>
-            <td>${t.kode}</td><td class="angka">${rp(t.nilai)}</td>
-            <td>${pil(t.status)}</td>
-            <td><button class="tombol kecil" data-aksi="buka-transaksi" data-nomor="${esc(t.nomor)}">Detail</button></td>
+            <td>${esc(t.uraian)}${t.pemohon || t.penyetuju ? `<div style="font-size:11px;color:var(--ink-3)">${esc(t.pemohon || "")}${t.penyetuju ? " → " + esc(t.penyetuju) : ""}</div>` : ""}</td>
+            <td class="angka">${rp(t.nilai)}</td>
+            <td>${pil(t.status)}${t.catatan ? `<div style="font-size:11px;color:var(--ink-3);max-width:180px">${esc(t.catatan)}</div>` : ""}</td>
+            <td>${tindakanTransaksi(t)}</td>
           </tr>`).join("")}
         </tbody>
       </table>
     </div>
     <div class="catatan" style="margin-top:12px">
       Jalur uang dikunci: pemohon tidak boleh menyetujui, transaksi terkunci setelah diajukan, dan jurnal hanya bisa diposting sekali.
+      ${SESI.aktif ? "Tombol di atas memanggil RPC lewat <span class=\"kode\">app-api</span>; kewenangan diperiksa ulang di database, jadi tombol yang tidak berhak akan ditolak server." : ""}
     </div>
   </section>`;
+};
+
+// Tombol tindakan per transaksi — hanya muncul bila memang relevan dengan statusnya.
+function tindakanTransaksi(t) {
+  if (!SESI.aktif || !t.id) {
+    return `<button class="tombol kecil" data-aksi="buka-transaksi" data-nomor="${esc(t.nomor)}">Detail</button>`;
+  }
+  const b = [];
+  if (t.status === "draf") {
+    b.push(`<button class="tombol kecil utama" data-aksi="transaksi-ajukan" data-id="${esc(t.id)}">Ajukan</button>`);
+    b.push(`<button class="tombol kecil" data-aksi="transaksi-batal" data-id="${esc(t.id)}" data-nomor="${esc(t.nomor)}">Batalkan</button>`);
+  } else if (t.status === "diajukan" || t.status === "menunggu") {
+    b.push(`<button class="tombol kecil utama" data-aksi="transaksi-putus" data-keputusan="setuju" data-id="${esc(t.id)}">Setujui</button>`);
+    b.push(`<button class="tombol kecil" data-aksi="transaksi-putus" data-keputusan="minta_bukti" data-id="${esc(t.id)}">Minta bukti</button>`);
+    b.push(`<button class="tombol kecil" data-aksi="transaksi-tolak" data-id="${esc(t.id)}">Tolak</button>`);
+  } else if (t.status === "disetujui") {
+    b.push(`<button class="tombol kecil utama" data-aksi="transaksi-posting" data-id="${esc(t.id)}">Posting jurnal</button>`);
+  }
+  b.push(`<button class="tombol kecil" data-aksi="buka-transaksi" data-nomor="${esc(t.nomor)}">Detail</button>`);
+  return b.join(" ");
+}
 
 V.aset = () => {
   const data = asetData();
@@ -1300,8 +1370,8 @@ V.koneksi = () => `
   <div class="grid-2">
     <section class="kartu">
       <h3>Mode data</h3>
-      <p class="catatan">Aplikasi ini berjalan dalam <b>mode demo</b>: seluruh angka berasal dari berkas demo dan tidak ada data yang dikirim.
-      Hubungkan ke proyek Supabase Anda untuk membaca data nyata (baca saja pada versi ini).</p>
+      <p class="catatan">Tanpa koneksi, aplikasi berjalan dalam <b>mode demo</b>: seluruh angka berasal dari berkas demo dan tidak ada data yang dikirim.
+      Setelah masuk, aplikasi membaca data nyata dan layar yang sudah punya jalur tulis (surat, pengaduan, aset &amp; hapus buku, kuis, <b>transaksi</b>, <b>sertifikat</b>) menulis lewat Edge Function <span class="kode">app-api</span> → RPC. Layar yang belum punya RPC tetap menampilkan data contoh dan menuliskannya pada tombol.</p>
       <div class="baris-koneksi">
         <div><label>URL proyek</label><br><input class="sunting" id="urlSupabase" style="width:100%" placeholder="https://xxxx.supabase.co" value="${esc(localStorage.getItem("ld_url") || "")}"></div>
         <div><label>Anon key</label><br><input class="sunting" id="anonSupabase" style="width:100%" placeholder="eyJhbGciOi…" value="${esc(localStorage.getItem("ld_anon") || "")}"></div>
@@ -1318,15 +1388,15 @@ V.koneksi = () => `
     <section class="kartu">
       <h3>Yang sudah ada di server</h3>
       <div style="display:grid;gap:9px;font-size:12.5px;color:var(--ink-2)">
-        ${[["56 tabel · 6 view · 11 migrasi", "termasuk 15 tabel baru untuk LMS dan modul desa"],
-           ["139 kebijakan RLS", "semua tabel kecuali spatial_ref_sys milik PostGIS"],
-           ["7 RPC transaksi & sertifikat", "uang dan sertifikat hanya lewat server"],
+        ${[["66 tabel · 8 view · 18 migrasi", "termasuk tabel kompetensi, bukti belajar, dan perpustakaan"],
+           ["159 kebijakan RLS", "setiap tabel diperiksa per peran dan per desa"],
+           ["24 aksi app-api", "satu pintu tulis: periksa bentuk, periksa peran, panggil RPC"],
+           ["8 RPC transaksi & sertifikat", "uang dan sertifikat hanya lewat server"],
            ["5 RPC pembelajaran", "quiz_paper, quiz_start, quiz_answer, quiz_submit, lesson_complete"],
-           ["3 RPC modul desa", "letter_issue, complaint_respond, asset_dispose"],
            ["2 Edge Function", "sync-ingest (offline), verify-credential (publik)"]].map(([a, b]) => `
           <div style="display:flex;gap:10px"><span class="pil hijau" style="flex:0 0 auto">✓</span><div><b>${a}</b><div style="color:var(--ink-3);font-size:11.5px">${b}</div></div></div>`).join("")}
       </div>
-      <div class="catatan" style="margin-top:14px">Versi ini sengaja baca saja dari sisi aplikasi. Semua penulisan tetap lewat RPC di server agar aturan tidak bisa dilewati dari peramban.</div>
+      <div class="catatan" style="margin-top:14px">Peramban tidak pernah menulis langsung ke tabel: semua penulisan lewat RPC di server, sehingga aturan peran, desa, dan invarian tetap tidak bisa dilewati dari sisi klien.</div>
     </section>
   </div>`;
 
@@ -1490,6 +1560,129 @@ function panelNilai(id, idx) {
       <div class="kaki">
         <button class="tombol" data-aksi="tutup-panel">Batal</button>
         <button class="tombol utama" data-aksi="nilai-kirim" data-id="${esc(id)}">Simpan penilaian</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function panelTransaksiBaru() {
+  const tahun = NYATA.tahunAnggaran;
+  return `
+  <div class="tirai buka">
+    <div class="panel">
+      <div class="kepala"><h2>Transaksi baru</h2><button class="tutup" data-aksi="tutup-panel">×</button></div>
+      <div class="badan">
+        ${tahun.length === 0 ? `<div class="kosong"><b style="display:block;color:var(--ink-2);margin-bottom:4px">Belum ada tahun anggaran</b>
+          Transaksi wajib menempel pada tahun anggaran desa. Minta admin desa membuat tahun anggaran lebih dulu — tidak ada jalan pintas dari layar ini.</div>` : ""}
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Nomor dokumen</label>
+          <input class="sunting" id="txNomor" style="width:100%;margin-top:6px" placeholder="TU-2026-0143" ${tahun.length ? "" : "disabled"}>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Uraian</label>
+          <input class="sunting" id="txUraian" style="width:100%;margin-top:6px" placeholder="Honor tutor Paket B — Desember" ${tahun.length ? "" : "disabled"}>
+        </div>
+        <div class="baris-aksi">
+          <div style="flex:1">
+            <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Nilai (Rp)</label>
+            <input class="sunting" id="txNilai" type="number" min="1" style="width:100%;margin-top:6px" value="1000000" ${tahun.length ? "" : "disabled"}>
+          </div>
+          <div style="flex:1">
+            <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Tanggal</label>
+            <input class="sunting" id="txTanggal" type="date" style="width:100%;margin-top:6px" value="${new Date().toISOString().slice(0, 10)}" ${tahun.length ? "" : "disabled"}>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Tahun anggaran</label>
+          <select class="sunting" id="txTahun" style="width:100%;margin-top:6px" ${tahun.length ? "" : "disabled"}>
+            ${tahun.map((y) => `<option value="${esc(y.id)}">${y.tahun} — ${esc(y.status || "")}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Mata anggaran</label>
+          <select class="sunting" id="txMata" style="width:100%;margin-top:6px" ${tahun.length ? "" : "disabled"}>
+            ${NYATA.mataAnggaran.map((m) => `<option value="${esc(m.id)}" data-tahun="${esc(m.tahunId)}">${esc(m.kode)} ${esc(m.uraian)} — pagu ${rp(m.pagu)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="catatan">Rincian anggaran dibuat otomatis sebesar nilai transaksi. Setelah tersimpan, transaksi berstatus <b>draf</b> dan baru bisa diajukan dari daftar.</div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px">
+          <input type="checkbox" id="txLangsung" checked> Langsung ajukan setelah draf &amp; rincian tersimpan
+        </label>
+      </div>
+      <div class="kaki">
+        <button class="tombol" data-aksi="tutup-panel">Batal</button>
+        <button class="tombol utama" data-aksi="transaksi-kirim" ${tahun.length ? "" : "disabled"}>Simpan transaksi</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function panelBatalTransaksi(id, nomor) {
+  return `
+  <div class="tirai buka">
+    <div class="panel">
+      <div class="kepala"><h2>Batalkan transaksi</h2><button class="tutup" data-aksi="tutup-panel">×</button></div>
+      <div class="badan">
+        <div class="catatan"><b>${esc(nomor || "")}</b></div>
+        <div class="catatan">Transaksi tidak dihapus — statusnya menjadi <b>dibatalkan</b> dan alasannya tersimpan sebagai jejak audit.</div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Alasan pembatalan (minimal 10 karakter)</label>
+          <textarea class="sunting" id="txAlasan" style="width:100%;min-height:70px;margin-top:6px" placeholder="Contoh: dokumen pendukung tidak lengkap, pengajuan diulang bulan depan."></textarea>
+        </div>
+      </div>
+      <div class="kaki">
+        <button class="tombol" data-aksi="tutup-panel">Kembali</button>
+        <button class="tombol utama" data-aksi="transaksi-batal-kirim" data-id="${esc(id)}">Batalkan</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function panelSertifikatTerbit() {
+  const daftar = NYATA.pendaftaran;
+  return `
+  <div class="tirai buka">
+    <div class="panel">
+      <div class="kepala"><h2>Terbitkan sertifikat</h2><button class="tutup" data-aksi="tutup-panel">×</button></div>
+      <div class="badan">
+        ${daftar.length === 0 ? `<div class="kosong"><b style="display:block;color:var(--ink-2);margin-bottom:4px">Belum ada pendaftaran aktif</b>
+          Sertifikat diterbitkan untuk satu pendaftaran (peserta × kelas). Daftarkan peserta lebih dulu di layar Peserta &amp; kemajuan.</div>` : ""}
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Peserta</label>
+          <select class="sunting" id="sertPendaftaran" style="width:100%;margin-top:6px" ${daftar.length ? "" : "disabled"}>
+            ${daftar.map((e) => `<option value="${esc(e.id)}">${esc(e.nama)}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Judul sertifikat (boleh dikosongkan)</label>
+          <input class="sunting" id="sertJudul" style="width:100%;margin-top:6px" placeholder="Sertifikat Paket B — Literasi" ${daftar.length ? "" : "disabled"}>
+        </div>
+        <div class="catatan">Nomor sertifikat dibuat di server memakai kunci per desa, sehingga dua penerbitan bersamaan tetap mendapat nomor berurutan dan tidak kembar.</div>
+      </div>
+      <div class="kaki">
+        <button class="tombol" data-aksi="tutup-panel">Batal</button>
+        <button class="tombol utama" data-aksi="sertifikat-terbit-kirim" ${daftar.length ? "" : "disabled"}>Terbitkan</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function panelCabutSertifikat(id, nomor) {
+  return `
+  <div class="tirai buka">
+    <div class="panel">
+      <div class="kepala"><h2>Cabut sertifikat</h2><button class="tutup" data-aksi="tutup-panel">×</button></div>
+      <div class="badan">
+        <div class="catatan"><b>${esc(nomor || "")}</b></div>
+        <div class="catatan">Sertifikat tidak dihapus. Statusnya menjadi <b>dicabut</b> dan alasan ini terlihat saat orang memverifikasi nomor tersebut.</div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Alasan pencabutan (minimal 10 karakter)</label>
+          <textarea class="sunting" id="sertAlasan" style="width:100%;min-height:70px;margin-top:6px" placeholder="Contoh: data nilai keliru, sertifikat diterbitkan sebelum asesmen akhir."></textarea>
+        </div>
+      </div>
+      <div class="kaki">
+        <button class="tombol" data-aksi="tutup-panel">Kembali</button>
+        <button class="tombol utama" data-aksi="sertifikat-cabut-kirim" data-id="${esc(id)}">Cabut sertifikat</button>
       </div>
     </div>
   </div>`;
@@ -1685,6 +1878,10 @@ function render() {
     : state.panel?.jenis === "transaksi" ? panelTransaksi(state.panel.nomor)
     : state.panel?.jenis === "tanggapi" ? panelTanggapi(state.panel.idx)
     : state.panel?.jenis === "hapusbuku" ? panelHapusBuku(state.panel.id, state.panel.kode)
+    : state.panel?.jenis === "transaksi-baru" ? panelTransaksiBaru()
+    : state.panel?.jenis === "transaksi-batal" ? panelBatalTransaksi(state.panel.id, state.panel.nomor)
+    : state.panel?.jenis === "sertifikat-terbit" ? panelSertifikatTerbit()
+    : state.panel?.jenis === "sertifikat-cabut" ? panelCabutSertifikat(state.panel.id, state.panel.nomor)
     : state.panel?.jenis === "kuis" ? panelKuis()
     : state.panel?.jenis === "balik" ? panelBalikKredit(state.panel.idx)
     : state.panel?.jenis === "nilai" ? panelNilai(state.panel.id, state.panel.idx)
@@ -1771,6 +1968,61 @@ document.addEventListener("click", (e) => {
     state.panel = null; render();
     toast(`Mode demo: bukti dinilai level ${level}. Di server, verdict_record memeriksa rubrik dan peran penilai.`);
   }
+  else if (aksi === "transaksi-baru") {
+    state.panel = { jenis: "transaksi-baru" };
+    render();
+  }
+  else if (aksi === "transaksi-kirim") {
+    kirimTransaksiBaru();
+  }
+  else if (aksi === "transaksi-ajukan") {
+    aksiNyata("transaction.submit", { p_transaction_id: el.dataset.id });
+  }
+  else if (aksi === "transaksi-putus") {
+    aksiNyata("transaction.decide", { p_transaction_id: el.dataset.id, p_keputusan: el.dataset.keputusan });
+  }
+  else if (aksi === "transaksi-tolak") {
+    state.panel = { jenis: "transaksi-batal", id: el.dataset.id, nomor: "Tolak transaksi — alasan wajib" };
+    render();
+  }
+  else if (aksi === "transaksi-batal") {
+    state.panel = { jenis: "transaksi-batal", id: el.dataset.id, nomor: el.dataset.nomor };
+    render();
+  }
+  else if (aksi === "transaksi-batal-kirim") {
+    const alasan = document.getElementById("txAlasan")?.value.trim() || "";
+    if (alasan.length < 10) { toast("Alasan wajib diisi minimal 10 karakter."); return; }
+    const id = el.dataset.id;
+    if (state.panel?.nomor && state.panel.nomor.startsWith("Tolak")) {
+      aksiNyata("transaction.decide", { p_transaction_id: id, p_keputusan: "tolak", p_catatan: alasan });
+    } else {
+      aksiNyata("transaction.cancel", { p_transaction_id: id, p_alasan: alasan });
+    }
+  }
+  else if (aksi === "transaksi-posting") {
+    aksiNyata("ledger.post", { p_transaction_id: el.dataset.id });
+  }
+  else if (aksi === "sertifikat-terbit") {
+    state.panel = { jenis: "sertifikat-terbit" };
+    render();
+  }
+  else if (aksi === "sertifikat-terbit-kirim") {
+    const id = document.getElementById("sertPendaftaran")?.value || "";
+    const judul = document.getElementById("sertJudul")?.value.trim() || "";
+    if (!id) { toast("Pilih peserta lebih dulu."); return; }
+    const params = { p_enrollment_id: id };
+    if (judul) params.p_judul = judul;
+    aksiNyata("credential.issue", params);
+  }
+  else if (aksi === "sertifikat-cabut") {
+    state.panel = { jenis: "sertifikat-cabut", id: el.dataset.id, nomor: el.dataset.nomor };
+    render();
+  }
+  else if (aksi === "sertifikat-cabut-kirim") {
+    const alasan = document.getElementById("sertAlasan")?.value.trim() || "";
+    if (alasan.length < 10) { toast("Alasan pencabutan wajib minimal 10 karakter."); return; }
+    aksiNyata("credential.revoke", { p_credential_id: el.dataset.id, p_alasan: alasan });
+  }
   else if (aksi === "kerjakan-kuis") {
     const id = el.dataset.id || "";
     if (!SESI.aktif) { toast("Masuk lebih dulu untuk mengerjakan kuis sungguhan."); return; }
@@ -1845,6 +2097,55 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   if (e.target.classList && e.target.classList.contains("tirai")) { state.panel = null; render(); }
 });
+
+async function kirimTransaksiBaru() {
+  const nomor = document.getElementById("txNomor")?.value.trim() || "";
+  const uraian = document.getElementById("txUraian")?.value.trim() || "";
+  const nilai = Number(document.getElementById("txNilai")?.value || 0);
+  const tanggal = document.getElementById("txTanggal")?.value || "";
+  const tahun = document.getElementById("txTahun")?.value || "";
+  const mata = document.getElementById("txMata")?.value || "";
+  const langsung = document.getElementById("txLangsung")?.checked;
+  if (!nomor || !uraian) { toast("Nomor dokumen dan uraian wajib diisi."); return; }
+  if (!(nilai > 0)) { toast("Nilai transaksi harus lebih dari nol."); return; }
+  if (!tahun || !mata) { toast("Pilih tahun anggaran dan mata anggaran."); return; }
+
+  state.panel = { jenis: "transaksi-baru", memuat: true };
+  render();
+  const buat = await panggilAksi("transaction.create", {
+    p_budget_year_id: tahun, p_nomor_dokumen: nomor, p_uraian: uraian,
+    p_nilai: nilai, p_tanggal: tanggal || undefined,
+  });
+  if (!buat.ok) {
+    state.panel = { jenis: "transaksi-baru" }; render();
+    toast("Draf ditolak server: " + (buat.error || "tidak diketahui"));
+    return;
+  }
+  // transaction_create_draft mengembalikan uuid telanjang; terima juga bentuk array/objek.
+  const mentah = buat.data;
+  const id = typeof mentah === "string" ? mentah
+    : Array.isArray(mentah) ? (typeof mentah[0] === "string" ? mentah[0] : mentah[0]?.id)
+    : mentah?.id;
+  if (!id) { state.panel = null; render(); toast("Draf tersimpan tetapi penanda transaksi tidak terbaca."); return; }
+
+  const rincian = await panggilAksi("transaction.lines", {
+    p_transaction_id: id, p_lines: [{ budget_line_id: mata, jumlah: nilai }],
+  });
+  if (!rincian.ok) {
+    state.panel = null; render(); await muatNyata();
+    toast("Draf tersimpan, tetapi rincian ditolak: " + (rincian.error || "tidak diketahui"));
+    return;
+  }
+
+  if (langsung) {
+    const ajukan = await panggilAksi("transaction.submit", { p_transaction_id: id });
+    state.panel = null; render(); await muatNyata();
+    toast(ajukan.ok ? "Transaksi diajukan — menunggu verifikator." : "Draf & rincian tersimpan; pengajuan ditolak: " + (ajukan.error || "?"));
+    return;
+  }
+  state.panel = null; render(); await muatNyata();
+  toast("Draf dan rincian tersimpan. Ajukan dari daftar bila sudah siap.");
+}
 
 async function bukaKuis(id) {
   state.panel = { jenis: "kuis", id, memuat: true };

@@ -12,12 +12,13 @@ akar = pathlib.Path(__file__).resolve().parent.parent
 app = akar / "app"
 index = (app / "index.html").read_text(encoding="utf-8")
 css = (app / "styles.css").read_text(encoding="utf-8")
-js = (app / "app.js").read_text(encoding="utf-8")
+js = "\n".join((app / f).read_text(encoding="utf-8") for f in ("app.js", "bop-data.js", "bop.js"))
 
 keluaran = index.replace(
     '<link rel="stylesheet" href="styles.css">', "<style>\n" + css + "\n</style>"
 ).replace(
-    '<script src="app.js"></script>', "<script>\n" + js + "\n</script>"
+    '<script src="app.js"></script>\n  <script src="bop-data.js"></script>\n  <script src="bop.js"></script>',
+    "<script>\n" + js + "\n</script>"
 )
 
 if "<style>" not in keluaran or "<script>\n" not in keluaran:
