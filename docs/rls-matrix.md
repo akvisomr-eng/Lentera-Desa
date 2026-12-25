@@ -158,3 +158,83 @@ Konsekuensinya semua baris di matriks ini tetap berlaku untuk aplikasi: peran `w
 tombol "Terbitkan nomor" di layar tetap ditolak oleh `letter_issue()` (HTTP 403), bukan sekadar
 disembunyikan tombolnya. Uji peramban memakai akun uji `sekretaris@uji.test` dan `warga@uji.test`
 memastikan hal itu (lihat `docs/api.md` §9).
+
+## v0.7 — kompetensi, kredit SKK, RPL, perpustakaan
+
+| Objek | Siapa boleh baca | Siapa boleh tulis | Catatan |
+| --- | --- | --- | --- |
+| `competency_frameworks` | semua authenticated bila `village_id is null` (kerangka nasional); anggota desa untuk kerangka desa | kepala PKBM, admin desa (hanya baris desanya) | kerangka nasional hanya lewat migrasi |
+| `competencies` (kolom baru) | kebijakan v0.2 dipakai apa adanya: nasional terbaca semua | kepala PKBM, admin desa | kolom `fase` dibatasi A–F |
+| `competency_indicators` | pembaca kompetensi | `can_manage_competency()` = kepala PKBM/tutor/admin | indikator ≥ 5 karakter |
+| `rubrics`, `rubric_levels` | **peserta juga boleh membaca** — penilaian transparan | `can_manage_competency()` | deskriptor ≥ 10 karakter |
+| `evidence` (bukti belajar) | staf PKBM semua; peserta hanya bukti miliknya; bukti non-belajar tetap `can_access_village` | tulis hanya lewat `evidence_submit` | tidak ada kebijakan INSERT untuk bukti belajar |
+| `competency_verdicts` | staf PKBM; peserta melihat verdict atas buktinya | hanya `verdict_record` (staf) | satu bukti satu verdict |
+| `credit_ledger` | staf PKBM; peserta melihat kreditnya | `credit_award` (terbit) dan `credit_reverse` (pembalik, staf) | UPDATE/DELETE ditolak trigger; INSERT pembalik dijaga trigger `credit_ledger_cek_pembalik` |
+| `rpl_claims` | staf PKBM; warga melihat klaimnya | klaim lewat `rpl_claim_submit`, keputusan lewat `rpl_decide` | — |
+| `library_items` | anggota desa (`can_access_village`) | kepala PKBM, admin desa, sekretaris desa, tutor | stok ≥ 0 |
+| `library_loans` | staf PKBM; peminjam melihat pinjamannya | hanya `library_borrow` / `library_return` | satu salinan aktif per judul |
+| `reading_progress` | pemilik progres; staf PKBM desa itu | pemilik progres | persen 0–100 |
+| `v_competency_progress`, `v_competency_report` | mengikuti RLS tabel di bawahnya | — | `security_invoker = true` |
+
+Pengujian (24 pemeriksaan, `tests/v07_kompetensi_test.sql`, rollback di akhir):
+
+| Uji | Harapan | Hasil nyata |
+| --- | --- | --- |
+| A1 | orang luar membaca buku kredit | **0 baris** |
+| A2 | orang luar membaca katalog desa lain | **0 baris** |
+| K1–K2 | ubah / hapus `credit_ledger` | **ditolak** trigger append-only |
+| Q1–Q16 | koreksi kredit (`tests/v07_2_pembalik_test.sql`) | terbit 2,00 · ganda ditolak · balik −2,00 · balik-ganda ditolak · terbit ulang 2,00 · pembalik menunjuk orang lain / pembalik lain / nilai tak seimbang **ditolak** |
+| P1–P3 | bukti teks 5 huruf · unggah bukti · peserta menilai sendiri | ditolak · **OK** · ditolak |
+| T1–T5 | verdict 3 · nilai ulang · SKK 2,00 · kredit ganda · SKK tanpa bukti | OK · ditolak · OK · ditolak · ditolak |
+| R1–R5 | klaim RPL · tolak tanpa alasan · terima · putus 2× · SKK RPL 1,50 | OK · ditolak · OK · ditolak · OK |
+| S1–S5 | tambah koleksi · pinjam (stok 0) · pinjam salinan kedua · kembali (stok 1) · progres baca | OK · OK · ditolak · OK · OK |
+| R6–R7 | rapor SKK diperoleh/kelas · level rubrik & ketercapaian | **3,50/3,50 (2 baris)** · **level 3 tercapai true** |
+
+### Matriks per peran — 66 pemeriksaan (`tests/rls_v07_matrix.sql`)
+
+Lima wajah diuji terhadap seluruh kebijakan v0.7: **T** tutor desa A, **P** peserta desa A,
+**W** warga desa A tanpa pendaftaran, **B** kepala PKBM desa B, **X** orang luar.
+
+| Peran | Pemeriksaan | Sesuai harapan |
+| --- | ---: | ---: |
+| T — tutor desa A | 18 | 18 |
+| P — peserta desa A | 20 | 20 |
+| W — warga desa A | 12 | 12 |
+| B — kepala PKBM desa B | 9 | 9 |
+| X — orang luar | 7 | 7 |
+| **Jumlah** | **66** | **66** |
+
+Pemeriksa mencatat hasil nyata: jumlah baris untuk pembacaan, dan **SQLSTATE** untuk penolakan
+(`42501` = ditolak RLS, `23505` = bentrok kunci unik) — jadi "ditolak" tidak bisa tertukar dengan
+"gagal karena hal lain".
+
+### Temuan nyata dari matriks ini: kebijakan lama menang (v0.7.5)
+
+Tabel `evidence` dipakai dua zaman: bukti proyek/transaksi (v0.1) dan bukti belajar (v0.7).
+Tiga kebijakan lama ber-peran `public` masih aktif dan **OR** dengan kebijakan baru, sehingga yang
+lebih longgar menang:
+
+| Kebijakan lama | Akibat sebelum v0.7.5 |
+| --- | --- |
+| `evidence_select` `using can_access_village(village_id)` | **warga desa bisa membaca seluruh bukti belajar, termasuk milik peserta lain** |
+| `evidence_insert` `with check uploaded_by = auth.uid() AND (peran OR is_village_resident)` | **warga bisa menyisipkan bukti ke pendaftaran ORANG LAIN**, melewati `evidence_submit` (tanpa cek panjang catatan, sha256, dan pemetaan kompetensi) |
+| `evidence_delete` | penghapusan bukti belajar oleh peran desa |
+
+Penutupnya: kebijakan lama **disempitkan ke baris warisan** (`enrollment_id is null`), ditambah
+trigger `evidence_cek_pemilik` sebagai lapis kedua. v0.7.6 menyempurnakan trigger agar hanya
+berlaku pada jalur peramban (`authenticated`/`anon`) — versi pertama v0.7.5 ikut memblokir migrasi
+dan service role.
+
+Pemeriksaan penjaga: W11 (warga baca bukti orang lain → **0 baris**), P16–P18 (bukti ke pendaftaran
+orang lain lewat jalur langsung maupun RPC → **ditolak 42501**), P19–P20 (bukti sendiri lewat RPC →
+**berhasil**).
+
+### Keadaan kebijakan setelah v0.7.6
+
+| Ukuran | Sebelum v0.7 | Sesudah v0.7.6 |
+| --- | --- | --- |
+| Tabel di `public` | 56 | **66** |
+| Kebijakan RLS | 139 | **159** (160 di v0.7 → 3 lama diganti 2 sempit) |
+| Migrasi | 11 | **18** |
+| View | 6 | **8** |
+| Tabel tanpa RLS | 1 (`spatial_ref_sys`) | 1 (`spatial_ref_sys`, milik PostGIS) |

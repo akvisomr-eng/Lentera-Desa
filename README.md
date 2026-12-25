@@ -16,14 +16,19 @@ Database: Supabase (PostgreSQL 17 + PostGIS), region `ap-southeast-1`.
 | v0.4 — transaksi & sertifikat lewat RPC, sinkronisasi 3 entitas, uji peran bpd (26 uji lulus) | terpasang |
 | v0.5 — LMS PKBM: modul, materi, kuis, bank soal, penilaian otomatis (15 uji lulus) | terpasang |
 | v0.6 — modul desa: aset, surat bernomor, pengaduan, perencanaan (15 uji lulus) | terpasang |
-| **Dasbor manajemen PKBM & desa** (`app/`, 15 layar, mode demo) | jalan |
-| **Fungsi Edge `app-api`** — jalur tulis tunggal aplikasi ke 16 RPC (17 uji end-to-end lulus) | terpasang |
+| v0.7 — graf kompetensi, rubrik 4 level, portofolio bukti, kredit SKK append-only, RPL, perpustakaan (24 uji lulus) | terpasang |
+| v0.7.1 — benih kerangka Fase D: 1 kerangka, 5 kompetensi, 5 rubrik (20 level), 15 indikator | terpasang |
+| v0.7.2–v0.7.4 — pembalik kredit: koreksi SKK tanpa merusak append-only (16 uji lulus) | terpasang |
+| v0.7.5–v0.7.6 — menutup kebijakan lama yang membocorkan bukti belajar (66 uji RLS per peran lulus) | terpasang |
+| **Dasbor manajemen PKBM & desa** (`app/`, 22 layar, mode demo) | jalan |
+| **Fungsi Edge `app-api`** — jalur tulis tunggal aplikasi ke 23 RPC (17 uji HTTP + 24 uji alur v0.7 lulus) | terpasang |
 | Dasbor tersambung ke Supabase: login, baca surat/pengaduan/aset lewat RLS, tulis lewat `app-api` | jalan |
 | Prototipe tiga alur prioritas | `prototype/index.html` |
 | Aplikasi menulis ke data nyata (CRUD dari peramban) | belum — semua tulis tetap lewat RPC |
 
-Proyek Supabase: `lhhqqffnxnqlgzjgsaua` — **56 tabel**, **139 kebijakan RLS**, **6 view**, **11 migrasi**,
-36 fungsi milik aplikasi. Saat ini **kosong dari data** (hanya katalog kompetensi nasional); semua data
+Proyek Supabase: `lhhqqffnxnqlgzjgsaua` — **66 tabel**, **160 kebijakan RLS**, **8 view**, **18 migrasi**,
+46 fungsi milik aplikasi. Saat ini **kosong dari data** (hanya kerangka kompetensi nasional Fase D:
+1 kerangka, 5 kompetensi, 5 rubrik 4-level, 15 indikator); semua data
 di dasbor adalah contoh yang tinggal di dalam berkas aplikasi.
 
 ## Struktur
@@ -31,7 +36,7 @@ di dasbor adalah contoh yang tinggal di dalam berkas aplikasi.
 ```
 supabase/migrations/   migrasi SQL berurutan (sumber kebenaran skema)
 supabase/functions/    Edge Function: app-api (jalur tulis), sync-ingest, verify-credential
-tests/                 uji RLS peran + jurnal/RPC + LMS & modul desa (rollback) + uji HTTP app-api
+tests/                 uji RLS peran + jurnal/RPC + LMS & modul desa + kompetensi/SKK v0.7 (rollback) + uji HTTP app-api
 docs/rls-matrix.md     matriks kewenangan per peran + hasil uji
 docs/api.md            kontrak API fungsi Edge dan RPC
 app/                   dasbor manajemen PKBM & desa (HTML+JS tanpa build, bisa dibuka langsung)
@@ -73,6 +78,13 @@ Skrip membuat desa uji, enam pengguna uji, dan data contoh **di dalam satu trans
 | 20261224080000 | v0_4_transaksi_sertifikat | RPC transaksi (buat, rincian, ajukan, putuskan, batal), RPC sertifikat (terbit, cabut); kebijakan tulis langsung dicabut |
 | 20261224090000 | v0_4_1_update_draft | `transaction_update_draft` — perbaikan draf oleh pemohon |
 | 20261224100000 | v0_5_pkbm_lms | tipe `lesson_kind`/`question_kind`/`attempt_status`; `course_sessions`, `modules`, `lessons`, `lesson_progress`, `quizzes`, `questions`, `question_options`, `quiz_attempts`, `attempt_answers`; RPC `quiz_paper`/`quiz_start`/`quiz_answer`/`quiz_submit`/`lesson_complete`; view `v_course_progress` |
+| 20261224120000 | v0_7_kompetensi_perpustakaan | 10 tabel kompetensi/bukti/kredit/RPL/perpustakaan, 9 RPC, 2 view, 20 kebijakan |
+| 20261224130000 | v0_7_1_seed_kerangka_fase_d | benih kerangka Fase D (5 kompetensi, 5 rubrik/20 level, 15 indikator), idempoten |
+| 20261224140000 | v0_7_2_pembalik_kredit | `credit_ledger.pembalik_dari`, constraint tanda SKK, `credit_reverse`, view rapor dihitung ulang |
+| 20261224150000 | v0_7_3_terbit_ulang_setelah_pembalik | `credit_award` mengizinkan terbit ulang setelah pembalik, dijaga `pg_advisory_xact_lock` |
+| 20261224160000 | v0_7_4_penjaga_pembalik | trigger `credit_ledger_cek_pembalik`: sejenis, bukan pembalik, nilai tepat kebalikan |
+| 20261224170000 | v0_7_5_sempitkan_kebijakan_evidence | tiga kebijakan lama `evidence` disempitkan ke baris warisan + trigger `evidence_cek_pemilik` |
+| 20261224180000 | v0_7_6_penjaga_bukti_hanya_jalur_peramban | penjagaan bukti hanya untuk jalur peramban, supaya migrasi & service role tetap jalan |
 | 20261224110000 | v0_6_desa_modul | `village_officials`, `assets`, `asset_logs`, `letters`, `complaints`, `plan_items`; RPC `letter_issue`/`complaint_respond`/`asset_dispose`; view `v_asset_summary` |
 
 ## Yang sengaja belum dibuat
@@ -148,8 +160,24 @@ psql "$DATABASE_URL" -f tests/rls_matrix.sql          # 22 uji peran, rollback
 psql "$DATABASE_URL" -f tests/ledger_rpc_test.sql     # 12 uji jurnal/RPC, rollback
 psql "$DATABASE_URL" -f tests/transaction_rpc_test.sql # 26 uji transaksi/sertifikat/bpd, rollback
 psql "$DATABASE_URL" -f tests/lms_desa_test.sql        # 15 uji LMS PKBM + modul desa, rollback
+psql "$DATABASE_URL" -f tests/v07_kompetensi_test.sql  # 24 uji kompetensi/rubrik/SKK/RPL/perpustakaan, rollback
+psql "$DATABASE_URL" -f tests/v07_2_pembalik_test.sql  # 16 uji pembalik kredit (koreksi SKK), bersihkan diri sendiri
+psql "$DATABASE_URL" -f tests/rls_v07_matrix.sql       # 66 uji RLS per peran (tutor/peserta/warga/staf lain/orang luar)
+psql "$DATABASE_URL" -f tests/cek_keadaan.sql           # potret keadaan DB; gagal bila trigger proteksi nonaktif
 tests/app_api_e2e.sh                                  # 17 uji HTTP app-api dengan JWT sungguhan
+node tests/app_render_test.js                           # 22 layar dasbor dirender tanpa peramban
 ```
+
+Skrip bantu (semuanya jalan tanpa jaringan kecuali yang menyebut URL):
+
+| Skrip | Kegunaan |
+| --- | --- |
+| `scripts/build_app.py` | menyusun ulang `app/lentera-desa.html` dari `app.js` + `index.html`; `--cek` memastikan berkas tunggal sinkron |
+| `scripts/cek_migrasi.py` | 14 digit, unik, berurutan pada nama berkas migrasi |
+| `scripts/cek_rahasia.py` | memindai berkas terlacak terhadap pola kredensial rahasia |
+| `scripts/cek_rpc.py` | setiap `rpc:` di `app-api` harus ada sebagai `function public.<nama>(` di migrasi |
+| `tests/cek_keadaan.sql` | potret keadaan DB (tabel, kebijakan, view, migrasi) + menolak bila trigger append-only/audit nonaktif |
+| `scripts/siapkan_unggah.py` | membandingkan tiap berkas terlacak dengan GitHub `main` (raw), lalu menulis daftar unggah + zip |
 
 ## Dasbor aplikasi
 
@@ -157,9 +185,10 @@ tests/app_api_e2e.sh                                  # 17 uji HTTP app-api deng
 cd app && python3 -m http.server 4173   # buka http://localhost:4173
 ```
 
-15 layar: dasbor, kelas & program, kurikulum & materi, kuis & bank soal, peserta & kemajuan, kehadiran,
-sertifikat, anggaran & realisasi, transaksi & jurnal, aset desa, surat & layanan, pengaduan warga,
-perencanaan (RKP), indikator desa, koneksi. Tanpa build tool dan tanpa CDN — satu berkas HTML, satu CSS,
+22 layar: dasbor, kelas & program, kurikulum & materi, kuis & bank soal, peserta & kemajuan, kehadiran,
+sertifikat, **graf kompetensi, portofolio bukti, penilaian rubrik, buku kredit SKK, RPL & pengalaman,
+rapor kompetensi, perpustakaan**, anggaran & realisasi, transaksi & jurnal, aset desa, surat & layanan,
+pengaduan warga, perencanaan (RKP), indikator desa, koneksi. Tanpa build tool dan tanpa CDN — satu berkas HTML, satu CSS,
 satu JS, sehingga bisa dibuka langsung dari sistem berkas atau disajikan sebagai situs statis.
 
 ![Dasbor Lentera Desa](docs/gambar/dasbor.png)

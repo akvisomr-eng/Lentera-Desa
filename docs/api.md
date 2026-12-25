@@ -229,3 +229,37 @@ Hasil uji end-to-end (`tests/app_api_e2e.sh`, JWT sungguhan, 17 pemeriksaan):
 | warga terbitkan surat | 403 |
 | warga tanggapi pengaduan | 403 |
 | warga hapus buku aset | 403 |
+
+## 10. Aksi v0.7 — kompetensi, bukti, SKK, RPL, perpustakaan
+
+Delapan aksi baru pada `app-api` (total 24) — tujuh dari v0.7, satu dari v0.7.2 (koreksi kredit).
+Semua memanggil RPC security definer; aplikasi tetap tidak pernah menulis tabel sendiri.
+
+| Aksi | RPC | Parameter wajib | Opsional | Ditolak bila |
+| --- | --- | --- | --- | --- |
+| `evidence.submit` | `evidence_submit` | `p_enrollment_id`, `p_competency_id`, `p_jenis` | `p_uri`, `p_sha256`, `p_catatan` | bukan peserta itu/staf; kompetensi tak dipetakan; bukti teks < 10 karakter; berkas tanpa sha256 64 heks |
+| `verdict.record` | `verdict_record` | `p_evidence_id`, `p_rubric_level` (angka 1–4) | `p_catatan` | bukan staf PKBM; rubrik belum ada; level tanpa deskriptor; bukti sudah dinilai |
+| `credit.award` | `credit_award` | `p_enrollment_id`, `p_competency_id` | `p_dasar` (`kelas`/`rpl`/`proyek`), `p_catatan` | bukan staf; kompetensi tak dipetakan; kredit ganda; belum ada verdict tercapai; dasar RPL tanpa klaim diterima |
+| `credit.reverse` | `credit_reverse` | `p_ledger_id`, `p_alasan` | — | bukan staf PKBM; alasan < 10 karakter; entri sudah dibalik; entri itu sendiri pembalik; entri bukan milik desa itu |
+| `rpl.claim` | `rpl_claim_submit` | `p_competency_id`, `p_sumber`, `p_village` | — | bukan warga desa itu; sumber < 5 karakter |
+| `rpl.decide` | `rpl_decide` | `p_claim_id`, `p_keputusan` (`terima`/`tolak`) | `p_catatan` | bukan staf; klaim sudah diputuskan; penolakan tanpa alasan ≥ 10 karakter |
+| `library.borrow` | `library_borrow` | `p_item_id` | — | bukan warga desa itu; koleksi digital; stok habis; sudah memegang salinan judul sama |
+| `library.return` | `library_return` | `p_loan_id` | — | bukan peminjam/staf; sudah dikembalikan |
+
+Contoh:
+
+```bash
+curl -s -X POST "$URL/functions/v1/app-api" \
+  -H "authorization: Bearer $TOKEN" -H "content-type: application/json" \
+  -d '{"action":"verdict.record","params":{"p_evidence_id":"…","p_rubric_level":3,"p_catatan":"Isi teks dijelaskan tepat"}}'
+# → {"ok":true,"action":"verdict.record","rpc":"verdict_record","data":[{…,"tercapai":true,…}]}
+```
+
+Koreksi SKK tidak menghapus apa pun. `credit.reverse` menulis baris **baru** bernilai kebalikan
+yang menunjuk entri aslinya (`pembalik_dari`); rapor langsung turun, dan sesudah itu `credit.award`
+boleh menerbitkan SKK yang benar. Trigger `credit_ledger_cek_pembalik` menjaga agar pembalik tidak
+menunjuk pendaftaran orang lain, tidak menunjuk pembalik lain, dan nilainya tepat kebalikan.
+
+Pemetaan status HTTP sama dengan §9: `42501`→403, `28000`→401, `P0002`→404, `22023`/`23514`→400,
+`23505`/`55000`→409. Pesan Postgres diteruskan apa adanya sehingga UI menampilkan alasan yang sama
+dengan yang diuji di `tests/v07_kompetensi_test.sql`.

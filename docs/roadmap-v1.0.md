@@ -245,6 +245,9 @@ idempoten dengan `(device_id, local_seq)` seperti yang sudah jalan.
 | Fase | Versi | Isi | Butuh perangkat? |
 | --- | --- | --- | --- |
 | 1 | v0.7 | graf kompetensi, rubrik & portofolio, kredit SKK & rapor, perpustakaan digital, RPL, supervisi tutor | tidak |
+| 1a | v0.7 ✅ | **selesai 24 Des 2026**: kerangka/CP/indikator, pemetaan kelas+SKK, rubrik 4 level, portofolio bukti,
+verdict penilai, kredit SKK append-only, RPL, perpustakaan digital, rapor kompetensi, 7 layar baru.
+Supervisi tutor & sertifikat Ed25519 dipindah ke v0.8. Bukti: `docs/migrasi-v0.7.md`, `tests/v07_kompetensi_test.sql`. | tidak |
 | 2 | v0.8 | simulasi 3D WebGL, digital twin, kuis adaptif, asisten AI ber-review | tidak |
 | 3 | v0.9 | IoT lapangan, tugas lapangan, AR di ponsel, perluasan sinkronisasi | ya (sensor) |
 | 4 | v1.0 | pilot kacamata pintar + evaluasi dampak | ya (kacamata) |

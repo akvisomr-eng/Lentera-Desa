@@ -351,6 +351,113 @@ const D = {
   ],
 };
 
+// -------------------------------------------- v0.7 · graf kompetensi & SKK
+// Kode kompetensi di sini sama dengan yang benar-benar ada di migrasi v0.7
+// (LIT-01, LIT-02, NUM-01, DIG-01, FIN-01) supaya layar demo dan layar nyata
+// berbicara tentang hal yang sama.
+Object.assign(D, {
+  kerangka: {
+    nama: "Kerangka Kompetensi PKBM Fase D",
+    dasar: "Permendikdasmen 13/2025 · BSKAP 046/H/KR/2025",
+    versi: "1",
+    berlaku: "2025-07-01",
+  },
+  kompetensi: [
+    {
+      kode: "LIT-01", nama: "Membaca teks sederhana", fase: "D", mapel: "Bahasa Indonesia",
+      elemen: "Membaca & memirsa", skk: 2, indikator: 3, tercapai: 27, peserta: 34,
+      rubrik: [
+        "Masih mengeja suku kata, kalimat utuh belum terbaca",
+        "Membaca lancar, pemahaman isi belum tepat",
+        "Membaca lancar dan menjelaskan isi teks dengan tepat",
+        "Menjelaskan isi serta menilai maksud dan keandalan penulis",
+      ],
+    },
+    {
+      kode: "LIT-02", nama: "Menulis kalimat sederhana", fase: "D", mapel: "Bahasa Indonesia",
+      elemen: "Menulis", skk: 1.5, indikator: 2, tercapai: 21, peserta: 34,
+      rubrik: [
+        "Menulis kata lepas, ejaan belum konsisten",
+        "Menulis kalimat sederhana, tanda baca sebagian tepat",
+        "Menulis paragraf pendek dengan ejaan dan tanda baca tepat",
+        "Menulis paragraf padu dan menyunting tulisan sendiri",
+      ],
+    },
+    {
+      kode: "NUM-01", nama: "Operasi hitung dasar", fase: "D", mapel: "Matematika",
+      elemen: "Bilangan", skk: 2, indikator: 3, tercapai: 24, peserta: 34,
+      rubrik: [
+        "Menghitung satuan dengan bantuan jari/benda",
+        "Menghitung penjumlahan dan pengurangan bilangan puluhan",
+        "Menghitung operasi campuran dan menerapkannya pada belanja harian",
+        "Menyusun soal cerita dan memeriksa kembali hasil hitungannya",
+      ],
+    },
+    {
+      kode: "DIG-01", nama: "Menggunakan ponsel untuk layanan publik", fase: "D",
+      mapel: "Literasi digital", elemen: "Kewargaan digital", skk: 1, indikator: 2, tercapai: 18, peserta: 42,
+      rubrik: [
+        "Belum berani membuka aplikasi sendiri",
+        "Membuka aplikasi dengan pendampingan tutor",
+        "Mengurus layanan publik lewat ponsel secara mandiri",
+        "Membantu warga lain mengurus layanan dan menjelaskan langkahnya",
+      ],
+    },
+    {
+      kode: "FIN-01", nama: "Mencatat pemasukan dan pengeluaran rumah tangga", fase: "D",
+      mapel: "Keterampilan hidup", elemen: "Literasi finansial", skk: 1.5, indikator: 2, tercapai: 12, peserta: 21,
+      rubrik: [
+        "Menyimpan nota tanpa mencatat",
+        "Mencatat pemasukan dan pengeluaran tanpa rekap",
+        "Mencatat dan merekap kas mingguan dengan benar",
+        "Menyusun anggaran bulanan dan menjelaskan selisihnya",
+      ],
+    },
+  ],
+  portofolio: [
+    { id: "", peserta: "Siti Rohmah", kelas: "Paket B", kompetensi: "LIT-01", jenis: "foto", isi: "Foto halaman bacaan + catatan pinggir", tanggal: "2026-12-23", status: "dinilai", level: 3 },
+    { id: "", peserta: "Ahmad Fauzi", kelas: "Paket B", kompetensi: "NUM-01", jenis: "teks", isi: "Perhitungan belanja warung selama sepekan", tanggal: "2026-12-23", status: "dinilai", level: 4 },
+    { id: "", peserta: "Nur Aini", kelas: "Paket C", kompetensi: "LIT-02", jenis: "teks", isi: "Surat izin untuk orang tua", tanggal: "2026-12-22", status: "dinilai", level: 2 },
+    { id: "", peserta: "Wulan Sari", kelas: "Menjahit", kompetensi: "FIN-01", jenis: "proyek", isi: "Buku kas jahitan bulan Desember", tanggal: "2026-12-22", status: "menunggu", level: 0 },
+    { id: "", peserta: "Rizky Maulana", kelas: "Literasi Digital", kompetensi: "DIG-01", jenis: "video", isi: "Rekaman layar mengurus surat lewat ponsel", tanggal: "2026-12-21", status: "menunggu", level: 0 },
+  ],
+  kredit: [
+    { id: "", tanggal: "2026-12-24", peserta: "Siti Rohmah", kompetensi: "LIT-01", skk: 2, dasar: "kelas", oleh: "Bu Retno", catatan: "Terbit ulang sesudah asesmen akhir tuntas", terbitUlang: true },
+    { id: "", tanggal: "2026-12-24", peserta: "Siti Rohmah", kompetensi: "LIT-01", skk: -2, dasar: "kelas", oleh: "Bu Retno", catatan: "Pembalik entri 2026-12-23 — SKK terbit sebelum asesmen akhir", pembalik: true },
+    { id: "", tanggal: "2026-12-23", peserta: "Siti Rohmah", kompetensi: "LIT-01", skk: 2, dasar: "kelas", oleh: "Bu Retno", catatan: "Bukti level 3", dibalik: true },
+    { id: "", tanggal: "2026-12-23", peserta: "Ahmad Fauzi", kompetensi: "NUM-01", skk: 2, dasar: "kelas", oleh: "Bu Retno", catatan: "Bukti level 4" },
+    { tanggal: "2026-12-18", peserta: "Wulan Sari", kompetensi: "FIN-01", skk: 1.5, dasar: "rpl", oleh: "Pak Anwar", catatan: "Klaim RPL diterima: enam tahun mengelola kas jahitan" },
+  ],
+  rpl: [
+    { pemohon: "Wulan Sari", kompetensi: "FIN-01", sumber: "Enam tahun mencatat kas usaha jahitan", status: "diterima", penilai: "Pak Anwar", catatan: "Portofolio buku kas 2024–2026 diperiksa", tanggal: "2026-12-18" },
+    { pemohon: "Bagas Pratama", kompetensi: "DIG-01", sumber: "Mengelola ponsel untuk jualan online dua tahun", status: "diajukan", penilai: "", catatan: "", tanggal: "2026-12-22" },
+    { pemohon: "Joko Susilo", kompetensi: "NUM-01", sumber: "Menghitung kas warung", status: "ditolak", penilai: "Bu Retno", catatan: "Bukti belum memadai: tidak ada catatan tertulis", tanggal: "2026-12-15" },
+  ],
+  pustaka: [
+    { id: "", judul: "Paket B · Modul Literasi", penulis: "Kemendikdasmen", jenis: "buku", bahasa: "id", stok: 12, aksesibilitas: ["teks_besar"], halaman: 148 },
+    { id: "", judul: "Paket B · Modul Numerasi", penulis: "Kemendikdasmen", jenis: "buku", bahasa: "id", stok: 8, aksesibilitas: ["teks_besar"], halaman: 132 },
+    { id: "", judul: "Berhitung untuk Hidup Sehari-hari", penulis: "BSKAP", jenis: "ebook", bahasa: "id", stok: 0, aksesibilitas: ["audio", "teks_besar"], halaman: 96 },
+    { id: "", judul: "Cerita Rakyat Jawa Timur", penulis: "Balai Bahasa Jatim", jenis: "audio", bahasa: "id", stok: 0, aksesibilitas: ["audio"], halaman: 0 },
+    { id: "", judul: "Simulasi Layanan Publik lewat Ponsel", penulis: "PKBM Sumbermakmur", jenis: "video", bahasa: "id", stok: 0, aksesibilitas: ["teks", "audio"], halaman: 0 },
+  ],
+  pinjaman: [
+    { judul: "Paket B · Modul Literasi", peminjam: "Siti Rohmah", mulai: "2026-12-20", tempo: "2027-01-03", status: "dipinjam" },
+    { judul: "Paket B · Modul Numerasi", peminjam: "Ahmad Fauzi", mulai: "2026-12-10", tempo: "2026-12-24", status: "dipinjam" },
+  ],
+  rapor: [
+    {
+      peserta: "Siti Rohmah", kelas: "Paket B — Kejar Kesetaraan", nis: "PB-2026-014", wali: "Bu Retno",
+      baris: [
+        { kode: "LIT-01", kompetensi: "Membaca teks sederhana", skk: 2, level: 3, tercapai: true },
+        { kode: "LIT-02", kompetensi: "Menulis kalimat sederhana", skk: 1.5, level: 2, tercapai: false },
+        { kode: "NUM-01", kompetensi: "Operasi hitung dasar", skk: 2, level: 3, tercapai: true },
+        { kode: "DIG-01", kompetensi: "Menggunakan ponsel untuk layanan publik", skk: 1, level: 3, tercapai: true },
+        { kode: "FIN-01", kompetensi: "Mencatat pemasukan dan pengeluaran rumah tangga", skk: 1.5, level: 1, tercapai: false },
+      ],
+    },
+  ],
+});
+
 // ---------------------------------------------------------------- utilitas
 const rp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
 const rpPendek = (n) => {
@@ -439,6 +546,17 @@ const NAV = [
       { rute: "indikator", label: "Indikator desa", ikon: "▲" },
     ],
   },
+  {
+    grup: "Kompetensi & SKK", item: [
+      { rute: "kompetensi", label: "Graf kompetensi", ikon: "◎" },
+      { rute: "portofolio", label: "Portofolio bukti", ikon: "❑", lencana: "2", emas: true },
+      { rute: "penilaian", label: "Penilaian rubrik", ikon: "✎" },
+      { rute: "kredit", label: "Buku kredit SKK", ikon: "◍" },
+      { rute: "rpl", label: "RPL & pengalaman", ikon: "↺" },
+      { rute: "rapor", label: "Rapor kompetensi", ikon: "▤" },
+      { rute: "pustaka", label: "Perpustakaan", ikon: "❏" },
+    ],
+  },
   { grup: "Sistem", item: [{ rute: "koneksi", label: "Koneksi & data", ikon: "⚙" }] },
 ];
 
@@ -457,6 +575,13 @@ const JUDUL = {
   pengaduan: ["Pengaduan warga", "Kanal aduan dengan alur tanggapan"],
   perencanaan: ["Perencanaan (RKP)", "Usulan kegiatan dan prioritas pembangunan"],
   indikator: ["Indikator desa", "Capaian dibanding target"],
+  kompetensi: ["Graf kompetensi", "Kerangka Fase D, indikator ketercapaian, dan rubrik 4 level"],
+  portofolio: ["Portofolio bukti", "Bukti belajar peserta: teks, foto, video, audio, proyek, sensor"],
+  penilaian: ["Penilaian rubrik", "Verdict tutor atas bukti — level 3 ke atas berarti tercapai"],
+  kredit: ["Buku kredit SKK", "Satuan kredit kompetensi: append-only, tidak bisa diubah"],
+  rpl: ["RPL & pengalaman", "Rekognisi pembelajaran lampau dengan bukti dan keputusan penilai"],
+  rapor: ["Rapor kompetensi", "Capaian per kompetensi beserta SKK dan level rubrik"],
+  pustaka: ["Perpustakaan", "Katalog buku/ebook/audio/video, peminjaman, dan progres baca"],
   koneksi: ["Koneksi & data", "Hubungkan ke Supabase atau tetap di mode demo"],
 };
 
@@ -472,7 +597,11 @@ const SESI = {
   get aktif() { return Boolean(this.url && this.anon && this.token); },
 };
 
-const NYATA = { surat: [], pengaduan: [], aset: [], galat: "", dimuat: false };
+const NYATA = {
+  surat: [], pengaduan: [], aset: [], kuis: [],
+  rapor: [], progres: [], pustaka: [], evidence: [], klaim: [],
+  kompetensiGalat: "", galat: "", dimuat: false,
+};
 
 const kepalaNyata = () => ({ apikey: SESI.anon, authorization: "Bearer " + SESI.token });
 
@@ -500,6 +629,19 @@ async function muatNyata() {
       tahun: r.tahun_perolehan, nilai: Number(r.nilai_perolehan || 0),
       kondisi: r.kondisi, status: r.status,
     }));
+    try {
+      const rk = await fetch(
+        SESI.url + "/rest/v1/quizzes?select=id,judul,jenis,nilai_lulus,waktu_menit&aktif=eq.true&order=judul.asc&limit=100",
+        { headers: kepalaNyata() },
+      );
+      NYATA.kuis = rk.ok
+        ? (await rk.json()).map((r) => ({
+            id: r.id, judul: r.judul, jenis: r.jenis,
+            nilaiLulus: Number(r.nilai_lulus || 70), waktu: r.waktu_menit,
+          }))
+        : [];
+    } catch { NYATA.kuis = []; }
+    await muatKompetensiNyata();
     NYATA.dimuat = true;
     NYATA.galat = "";
     return true;
@@ -511,6 +653,19 @@ async function muatNyata() {
 }
 
 // satu-satunya jalur tulis dari aplikasi
+// Pemanggil aksi untuk alur bertahap (mis. kuis: naskah → jawab → kumpul).
+// Tidak menutup panel dan tidak memuat ulang seluruh data seperti aksiNyata().
+async function panggilAksi(nama, params) {
+  const r = await fetch(SESI.url + "/functions/v1/app-api", {
+    method: "POST",
+    headers: { ...kepalaNyata(), "content-type": "application/json" },
+    body: JSON.stringify({ action: nama, params }),
+  });
+  let j = { ok: false, error: "respons tidak terbaca (" + r.status + ")" };
+  try { j = await r.json(); } catch { /* pesan bawaan dipakai */ }
+  return j;
+}
+
 async function aksiNyata(nama, params) {
   const r = await fetch(SESI.url + "/functions/v1/app-api", {
     method: "POST",
@@ -542,6 +697,333 @@ function kosong(judul, ket) {
 const state = { rute: "ringkasan", panel: null, kuisTerbuka: 0 };
 
 const V = {};
+
+// ------------------------------------------- v0.7 · sumber data layar kompetensi
+// Mode demo: data contoh di berkas ini. Mode nyata: baris yang benar-benar
+// terbaca lewat RLS (view v_competency_report / v_competency_progress, tabel
+// library_items, evidence, rpl_claims). Bila belum ada baris, jatuh ke contoh.
+const buktiData = () => {
+  if (SESI.aktif && NYATA.evidence.length) {
+    return NYATA.evidence.map((e) => ({
+      id: e.id,
+      peserta: e.peserta || "—",
+      kelas: "—",
+      kompetensi: e.kode || (e.competency_id ? String(e.competency_id).slice(0, 8) : "—"),
+      jenis: e.jenis,
+      isi: e.catatan || (e.sha256 ? "berkas sha256 " + String(e.sha256).slice(0, 12) + "…" : "—"),
+      tanggal: String(e.uploaded_at || "").slice(0, 10),
+      status: e.level_rubrik ? "dinilai" : "menunggu",
+      level: e.level_rubrik || 0,
+    }));
+  }
+  return D.portofolio;
+};
+
+const pustakaData = () => {
+  if (SESI.aktif && NYATA.pustaka.length) {
+    return NYATA.pustaka.map((i) => ({
+      id: i.id,
+      judul: i.judul,
+      penulis: i.penulis || "—",
+      jenis: i.jenis,
+      bahasa: i.bahasa || "id",
+      stok: Number(i.stok_fisik || 0),
+      aksesibilitas: i.aksesibilitas || [],
+      halaman: Number(i.halaman || 0),
+    }));
+  }
+  return D.pustaka;
+};
+
+const raporData = () => {
+  if (SESI.aktif && NYATA.rapor.length) {
+    const peta = new Map();
+    for (const r of NYATA.rapor) {
+      if (!peta.has(r.enrollment_id)) {
+        peta.set(r.enrollment_id, {
+          peserta: r.peserta, kelas: r.kelas || "—", nis: String(r.enrollment_id).slice(0, 8),
+          wali: "—", baris: [],
+        });
+      }
+      peta.get(r.enrollment_id).baris.push({
+        kode: r.kode, kompetensi: r.kompetensi, skk: Number(r.skk || 0),
+        level: r.level_rubrik || 0, tercapai: Boolean(r.tercapai),
+        skkDiperoleh: Number(r.skk_diperoleh || 0),
+      });
+    }
+    return [...peta.values()];
+  }
+  return D.rapor;
+};
+
+// ------------------------------------------- v0.7 · layar graf kompetensi
+V.kompetensi = () => `
+  <section class="kartu">
+    <div class="baris-aksi" style="margin-bottom:14px">
+      <div style="flex:1">
+        <h3 style="margin:0 0 2px">${esc(D.kerangka.nama)}</h3>
+        <div class="catatan">${esc(D.kerangka.dasar)} · versi ${esc(D.kerangka.versi)} · berlaku ${tgl(D.kerangka.berlaku)}</div>
+      </div>
+      <button class="tombol" data-aksi="demo" data-pesan="Kerangka nasional hanya dibaca. Versi desa dibuat lewat tabel competency_frameworks (kepala PKBM / admin desa).">+ Versi desa</button>
+    </div>
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Kode</th><th>Kompetensi</th><th>Fase</th><th>Mapel · elemen</th><th class="angka">SKK</th><th>Capaian</th><th></th></tr></thead>
+        <tbody>
+          ${D.kompetensi.map((k) => `<tr>
+            <td><b>${esc(k.kode)}</b></td>
+            <td>${esc(k.nama)}<div style="font-size:11px;color:var(--ink-3)">${k.indikator} indikator ketercapaian</div></td>
+            <td>${esc(k.fase)}</td>
+            <td>${esc(k.mapel)}<div style="font-size:11px;color:var(--ink-3)">${esc(k.elemen)}</div></td>
+            <td class="angka">${k.skk}</td>
+            <td>${bar(persen(k.tercapai, k.peserta))}<span style="font-size:11px;color:var(--ink-3)">${k.tercapai}/${k.peserta} peserta</span></td>
+            <td><button class="tombol kecil" data-aksi="lipat" data-target="rub-${esc(k.kode)}">Rubrik</button></td>
+          </tr>
+          <tr id="rub-${esc(k.kode)}" style="display:none"><td colspan="7" style="background:#faf7f0">
+            <div style="font-size:12px;font-weight:600;margin-bottom:6px">Rubrik 4 level — ${esc(k.kode)}</div>
+            ${k.rubrik.map((d, i) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:3px 0;font-size:12px">
+              <span class="pil ${i + 1 >= 3 ? "hijau" : i + 1 === 2 ? "emas" : "merah"}">level ${i + 1}</span>
+              <span>${esc(d)}</span></div>`).join("")}
+            <div class="catatan" style="margin-top:6px">Level 3 ke atas dinilai <b>tercapai</b>. SKK terbit hanya setelah ada bukti yang dinilai dengan rubrik ini.</div>
+          </td></tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="catatan" style="margin-top:12px">Kompetensi dan pemetaan kelas diambil dari kurikulum Fase D (Paket B) dan keterampilan hidup PKBM; beban SKK menempel pada pemetaan kelas, bukan pada kompetensi.</div>
+  </section>`;
+
+V.portofolio = () => {
+  const data = buktiData();
+  const menunggu = data.filter((p) => p.status === "menunggu").length;
+  return `
+  <div class="kpi-baris" style="margin-bottom:14px">
+    ${kpi("Bukti terkumpul", String(data.length), "", "portofolio peserta didik")}
+    ${kpi("Menunggu penilaian", String(menunggu), "", "perlu verdict tutor", menunggu ? "naik" : "")}
+    ${kpi("Sudah dinilai", String(data.length - menunggu), "", "punya catatan rubrik")}
+  </div>
+  <section class="kartu">
+    <div class="baris-aksi" style="margin-bottom:12px;justify-content:space-between">
+      <div class="catatan" style="flex:1">Bukti belajar: teks, foto, video, audio, sensor lapangan, atau proyek. Berkas wajib disertai sha256; bukti teks wajib bercatatan minimal 10 karakter.</div>
+      <button class="tombol" data-aksi="pergi" data-rute="penilaian">Tilai sekarang</button>
+    </div>
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Peserta</th><th>Kompetensi</th><th>Jenis</th><th>Bukti</th><th>Tanggal</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${data.map((p, i) => `<tr>
+            <td><b>${esc(p.peserta)}</b><div style="font-size:11px;color:var(--ink-3)">${esc(p.kelas)}</div></td>
+            <td>${esc(p.kompetensi)}</td>
+            <td><span class="pil abu">${esc(p.jenis)}</span></td>
+            <td style="max-width:280px">${esc(p.isi)}</td>
+            <td>${p.tanggal ? tgl(p.tanggal) : "—"}</td>
+            <td>${p.status === "dinilai"
+              ? `<span class="pil ${p.level >= 3 ? "hijau" : p.level === 2 ? "emas" : "merah"}">level ${p.level}${p.level >= 3 ? " · tercapai" : ""}</span>`
+              : `<span class="pil emas">menunggu</span>`}</td>
+            <td>${p.status === "menunggu"
+              ? `<button class="tombol kecil" data-aksi="nilai-bukti" data-id="${esc(p.id || "")}" data-idx="${i}">Nilai</button>`
+              : `<span style="font-size:11px;color:var(--ink-3)">terkunci</span>`}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="catatan" style="margin-top:12px">Satu bukti dinilai tepat satu kali. Bila hasilnya belum memadai, peserta mengunggah bukti baru — bukan menimpa penilaian lama.</div>
+  </section>`;
+};
+
+V.penilaian = () => {
+  const menunggu = buktiData().filter((p) => p.status === "menunggu");
+  return `
+  <div class="grid-2">
+    <section class="kartu">
+      <h3>Menunggu verdict</h3>
+      ${menunggu.length ? `<div class="tabel-bungkus" style="border:0">
+        <table>
+          <thead><tr><th>Peserta</th><th>Kompetensi</th><th>Bukti</th><th></th></tr></thead>
+          <tbody>
+            ${menunggu.map((p, i) => `<tr>
+              <td><b>${esc(p.peserta)}</b></td>
+              <td>${esc(p.kompetensi)}</td>
+              <td style="max-width:220px">${esc(p.isi)}</td>
+              <td><button class="tombol kecil utama" data-aksi="nilai-bukti" data-id="${esc(p.id || "")}" data-idx="${i}">Nilai</button></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>` : `<div class="catatan">Tidak ada bukti yang menunggu penilaian.</div>`}
+    </section>
+    <section class="kartu">
+      <h3>Aturan penilaian</h3>
+      <ol style="font-size:12.5px;line-height:1.7;color:var(--ink-2);padding-left:18px;margin:0">
+        <li>Bukti dinilai dengan rubrik kompetensi yang bersangkutan, level 1–4.</li>
+        <li>Level 3 ke atas berarti <b>tercapai</b>; di bawahnya berarti belum.</li>
+        <li>Hanya staf PKBM (kepala, tutor, kader, admin desa) yang boleh menilai.</li>
+        <li>Peserta selalu bisa membaca rubrik dan catatan penilai.</li>
+        <li>Kredit SKK baru terbit setelah verdict tercapai — dan tidak bisa diubah, hanya dibalik dengan entri baru.</li>
+      </ol>
+      <div class="catatan" style="margin-top:10px">Penilaian dijalankan RPC <span class="kode">verdict_record</span> lewat Edge Function <span class="kode">app-api</span>; peran diperiksa ulang di dalam database.</div>
+    </section>
+  </div>`;
+};
+
+V.kredit = () => {
+  const total = D.kredit.reduce((a, k) => a + k.skk, 0);
+  const kelas = D.kredit.filter((k) => k.dasar === "kelas").reduce((a, k) => a + k.skk, 0);
+  const rpl = D.kredit.filter((k) => k.dasar === "rpl").reduce((a, k) => a + k.skk, 0);
+  return `
+  <div class="kpi-baris" style="margin-bottom:14px">
+    ${kpi("SKK terbit", total.toFixed(2), "", "seluruh peserta")}
+    ${kpi("Dari kelas", kelas.toFixed(2), "", "bukti dinilai rubrik")}
+    ${kpi("Dari RPL", rpl.toFixed(2), "", "rekognisi pengalaman")}
+    ${kpi("Entri buku kredit", String(D.kredit.length), "", "append-only")}
+    ${kpi("Entri pembalik", String(D.kredit.filter((k) => k.pembalik).length), "", "koreksi tanpa hapus")}
+  </div>
+  <section class="kartu">
+    <div class="baris-aksi" style="margin-bottom:12px;justify-content:space-between">
+      <div class="catatan" style="flex:1">Buku kredit bersifat <b>append-only</b>: UPDATE dan DELETE ditolak trigger database. Koreksi dilakukan dengan menerbitkan <b>entri pembalik</b> (RPC <span class="kode">credit_reverse</span>) — alasan wajib, nilainya harus kebalikan tepat, dan sesudah dibalik SKK baru boleh terbit ulang.</div>
+      <button class="tombol utama" data-aksi="demo" data-pesan="Penerbitan SKK memakai RPC credit_award; syaratnya bukti yang dinilai tercapai (atau klaim RPL diterima).">Terbitkan SKK</button>
+    </div>
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Tanggal</th><th>Peserta</th><th>Kompetensi</th><th class="angka">SKK</th><th>Dasar</th><th>Diputuskan</th><th>Catatan</th><th>Koreksi</th></tr></thead>
+        <tbody>
+          ${D.kredit.map((k, i) => `<tr>
+            <td>${tgl(k.tanggal)}</td>
+            <td><b>${esc(k.peserta)}</b></td>
+            <td>${esc(k.kompetensi)}</td>
+            <td class="angka"><b>${k.skk.toFixed(2)}</b></td>
+            <td>${pil(k.dasar)}</td>
+            <td>${esc(k.oleh)}</td>
+            <td style="max-width:260px;font-size:12px;color:var(--ink-2)">${esc(k.catatan)}</td>
+            <td>${k.pembalik
+              ? `<span style="font-size:11px;color:var(--merah);font-weight:700">pembalik</span>`
+              : k.dibalik
+                ? `<span style="font-size:11px;color:var(--ink-3)">sudah dibalik</span>`
+                : `<button class="tombol kecil" data-aksi="balik-kredit" data-id="${esc(k.id || "")}" data-idx="${i}">Balikkan</button>`}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+};
+
+V.rpl = () => `
+  <section class="kartu">
+    <div class="baris-aksi" style="margin-bottom:12px;justify-content:space-between">
+      <div class="catatan" style="flex:1">Rekognisi pembelajaran lampau: pengalaman kerja, pelatihan, atau belajar mandiri diakui sebagai capaian kompetensi — bila bukti dan sumbernya diperiksa penilai.</div>
+      <button class="tombol" data-aksi="demo" data-pesan="Pengajuan klaim memakai RPC rpl_claim_submit atas nama warga yang login.">+ Ajukan klaim</button>
+    </div>
+    <div class="tabel-bungkus">
+      <table>
+        <thead><tr><th>Pemohon</th><th>Kompetensi</th><th>Sumber pengalaman</th><th>Tanggal</th><th>Status</th><th>Penilai</th><th></th></tr></thead>
+        <tbody>
+          ${D.rpl.map((r, i) => `<tr>
+            <td><b>${esc(r.pemohon)}</b></td>
+            <td>${esc(r.kompetensi)}</td>
+            <td style="max-width:280px;font-size:12px">${esc(r.sumber)}</td>
+            <td>${tgl(r.tanggal)}</td>
+            <td>${pil(r.status)}${r.catatan ? `<div style="font-size:11px;color:var(--ink-3);max-width:220px">${esc(r.catatan)}</div>` : ""}</td>
+            <td>${esc(r.penilai || "—")}</td>
+            <td>${r.status === "diajukan"
+              ? `<button class="tombol kecil" data-aksi="putuskan-rpl" data-idx="${i}">Putuskan</button>`
+              : `<span style="font-size:11px;color:var(--ink-3)">selesai</span>`}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="catatan" style="margin-top:12px">Penolakan wajib disertai alasan minimal 10 karakter. Klaim yang diterima menjadi dasar pemberian SKK dengan dasar <span class="kode">rpl</span>.</div>
+  </section>`;
+
+V.rapor = () => {
+  const daftar = raporData();
+  return `
+  <section class="kartu">
+    <div class="baris-aksi" style="margin-bottom:14px;justify-content:space-between">
+      <div class="catatan" style="flex:1">Rapor kompetensi: capaian per kompetensi beserta SKK, level rubrik, dan status ketercapaian — bahan cetak untuk wali dan arsip PKBM.</div>
+      <button class="tombol" data-aksi="cetak">Cetak rapor</button>
+    </div>
+    ${daftar.map((r) => {
+      const total = r.baris.reduce((a, b) => a + (b.skkDiperoleh ?? (b.tercapai ? b.skk : 0)), 0);
+      const maks = r.baris.reduce((a, b) => a + b.skk, 0);
+      const tercapai = r.baris.filter((b) => b.tercapai).length;
+      return `
+      <div style="border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px">
+        <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:10px">
+          <div style="flex:1">
+            <h3 style="margin:0 0 2px">${esc(r.peserta)}</h3>
+            <div class="catatan">${esc(r.kelas)} · No. ${esc(r.nis)} · Wali kelas ${esc(r.wali)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:20px;font-weight:700;color:var(--hijau)">${total.toFixed(2)}<span style="font-size:12px;color:var(--ink-3)"> / ${maks.toFixed(2)} SKK</span></div>
+            <div class="catatan">${tercapai} dari ${r.baris.length} kompetensi tercapai</div>
+          </div>
+        </div>
+        <div class="tabel-bungkus" style="border:0">
+          <table>
+            <thead><tr><th>Kode</th><th>Kompetensi</th><th class="angka">SKK</th><th>Level rubrik</th><th>Status</th></tr></thead>
+            <tbody>
+              ${r.baris.map((b) => `<tr>
+                <td>${esc(b.kode)}</td>
+                <td>${esc(b.kompetensi)}</td>
+                <td class="angka">${b.skk.toFixed(2)}</td>
+                <td>${b.level ? `<span class="pil ${b.level >= 3 ? "hijau" : b.level === 2 ? "emas" : "merah"}">level ${b.level}</span>` : `<span class="pil abu">belum dinilai</span>`}</td>
+                <td>${b.tercapai ? `<b style="color:var(--hijau)">tercapai</b>` : `<span style="color:var(--ink-3)">belum tercapai</span>`}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    }).join("")}
+    <div class="catatan">Angka SKK diambil dari buku kredit (tidak boleh diubah). Level rubrik diambil dari verdict terakhir atas bukti yang sah.</div>
+  </section>`;
+};
+
+V.pustaka = () => {
+  const katalog = pustakaData();
+  return `
+  <div class="grid-2">
+    <section class="kartu">
+      <h3>Katalog</h3>
+      <div class="baris-aksi" style="margin-bottom:10px">
+        <input class="sunting" placeholder="Cari judul atau penulis…" style="flex:1">
+        <button class="tombol" data-aksi="demo" data-pesan="Penambahan koleksi memakai tabel library_items (kepala PKBM/admin desa/sekretaris/tutor).">+ Koleksi</button>
+      </div>
+      <div class="tabel-bungkus" style="border:0">
+        <table>
+          <thead><tr><th>Judul</th><th>Jenis</th><th>Aksesibilitas</th><th class="angka">Stok</th><th></th></tr></thead>
+          <tbody>
+            ${katalog.map((b) => `<tr>
+              <td><b>${esc(b.judul)}</b><div style="font-size:11px;color:var(--ink-3)">${esc(b.penulis)}${b.halaman ? " · " + b.halaman + " hlm" : ""}</div></td>
+              <td><span class="pil abu">${esc(b.jenis)}</span></td>
+              <td style="font-size:11px">${(b.aksesibilitas || []).length ? b.aksesibilitas.map((a) => `<span class="pil hijau">${esc(a)}</span>`).join(" ") : `<span style="color:var(--ink-3)">—</span>`}</td>
+              <td class="angka">${b.jenis === "buku" ? b.stok : "digital"}</td>
+              <td>${b.jenis !== "buku"
+                ? `<button class="tombol kecil" data-aksi="demo" data-pesan="Koleksi digital langsung dibaca; progres baca disimpan di reading_progress.">Baca</button>`
+                : b.stok > 0
+                  ? `<button class="tombol kecil" data-aksi="pinjam-buku" data-id="${esc(b.id || "")}">Pinjam</button>`
+                  : `<span style="font-size:11px;color:var(--merah)">habis</span>`}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="kartu">
+      <h3>Peminjaman aktif</h3>
+      <div class="tabel-bungkus" style="border:0">
+        <table>
+          <thead><tr><th>Koleksi</th><th>Peminjam</th><th>Jatuh tempo</th><th></th></tr></thead>
+          <tbody>
+            ${D.pinjaman.map((p) => `<tr>
+              <td><b>${esc(p.judul)}</b><div style="font-size:11px;color:var(--ink-3)">mulai ${tgl(p.mulai)}</div></td>
+              <td>${esc(p.peminjam)}</td>
+              <td>${tgl(p.tempo)}${p.status === "dipinjam" && p.tempo <= "2026-12-24" ? ` <span class="pil merah">jatuh tempo</span>` : ""}</td>
+              <td><button class="tombol kecil" data-aksi="kembalikan-buku" data-id="">Kembalikan</button></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="catatan" style="margin-top:12px">Pinjaman hanya untuk koleksi fisik berjenis <span class="kode">buku</span>. Satu orang tidak bisa memegang dua salinan judul yang sama; stok berkurang dan pulih otomatis.</div>
+    </section>
+  </div>`;
+};
 
 V.ringkasan = () => {
   const k = D.kpi;
@@ -723,6 +1205,31 @@ V.kuis = () => `
       <div class="catatan" style="margin-top:12px">
         Penilaian dijalankan di server. Kunci jawaban tidak pernah dikirim ke perangkat peserta —
         naskah soal diterima lewat fungsi <span class="kode">quiz_paper()</span> yang membuang kolom kunci.
+      </div>
+    </section>
+
+    <section class="kartu">
+      <h3>Kerjakan kuis — layar peserta</h3>
+      ${SESI.aktif
+        ? (NYATA.kuis.length
+            ? `<div class="tabel-bungkus" style="border:0"><table style="min-width:520px">
+                 <thead><tr><th>Kuis</th><th>Jenis</th><th class="angka">Nilai lulus</th><th class="angka">Waktu</th><th></th></tr></thead>
+                 <tbody>${NYATA.kuis.map((q) => `<tr>
+                   <td><b>${esc(q.judul)}</b></td>
+                   <td>${q.jenis === "ujian" ? '<span class="pil emas">ujian</span>' : '<span class="pil biru">latihan</span>'}</td>
+                   <td class="angka">${q.nilaiLulus}</td>
+                   <td class="angka">${q.waktu ? q.waktu + " mnt" : "—"}</td>
+                   <td><button class="tombol kecil utama" data-aksi="kerjakan-kuis" data-id="${esc(q.id)}">Kerjakan</button></td>
+                 </tr>`).join("")}</tbody>
+               </table></div>`
+            : `<div class="kosong"><b style="display:block;color:var(--ink-2);margin-bottom:4px">Belum ada kuis terbuka</b>
+                 Kuis yang Anda buat untuk kelas Anda akan muncul di sini. Peserta hanya melihat kuis desanya sendiri.</div>`)
+        : `<div class="catatan" style="margin-bottom:10px">Masuk lebih dulu untuk mengerjakan kuis sungguhan. Tanpa sesi, tombol Kerjakan hanya menjelaskan alurnya.</div>
+           <button class="tombol" data-aksi="demo" data-pesan="Kuis dikerjakan peserta lewat quiz_paper → quiz_start → quiz_answer → quiz_submit. Kunci jawaban tidak pernah sampai ke perangkat.">Coba alur kuis</button>`}
+      <div class="catatan" style="margin-top:12px">
+        Urutan pemanggilan: <span class="kode">quiz_paper</span> (naskah tanpa kunci) →
+        <span class="kode">quiz_start</span> (satu percobaan berjalan) →
+        <span class="kode">quiz_answer</span> per soal → <span class="kode">quiz_submit</span> (dinilai di server).
       </div>
     </section>
 
@@ -1178,6 +1685,192 @@ function panelHapusBuku(id, kode) {
   </div>`;
 }
 
+function panelNilai(id, idx) {
+  const p = buktiData()[idx] || { peserta: "—", kompetensi: "—", isi: "—", jenis: "teks" };
+  const k = D.kompetensi.find((x) => x.kode === p.kompetensi) || D.kompetensi[0];
+  return `
+  <div class="tirai buka">
+    <div class="panel">
+      <div class="kepala"><h2>Nilai bukti — ${esc(p.kompetensi)}</h2><button class="tutup" data-aksi="tutup-panel">×</button></div>
+      <div class="badan">
+        <div class="catatan"><b>${esc(p.peserta)}</b> · jenis ${esc(p.jenis)} · ${p.tanggal ? tgl(p.tanggal) : "—"}</div>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px">${esc(p.isi)}</div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Level rubrik — ${esc(k.kode)}</label>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            ${(k.rubrik || []).map((d, i) => `
+              <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5">
+                <input type="radio" name="levelRubrik" value="${i + 1}" ${i + 1 === 3 ? "checked" : ""}>
+                <span><b>level ${i + 1}</b>${i + 1 >= 3 ? " (tercapai)" : ""} — ${esc(d)}</span>
+              </label>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Catatan untuk peserta</label>
+          <textarea class="sunting" id="catatanNilai" style="width:100%;min-height:80px;margin-top:6px" placeholder="Apa yang sudah baik, apa yang perlu diperbaiki…"></textarea>
+        </div>
+        <div class="catatan">Level 3 ke atas dinilai tercapai. Server menolak bila rubrik kompetensi belum ada atau bukti sudah pernah dinilai.</div>
+      </div>
+      <div class="kaki">
+        <button class="tombol" data-aksi="tutup-panel">Batal</button>
+        <button class="tombol utama" data-aksi="nilai-kirim" data-id="${esc(id)}">Simpan penilaian</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function panelKuis() {
+  const p = state.panel || {};
+  const tutup = `<button class="tutup" data-aksi="tutup-panel">×</button>`;
+
+  if (p.memuat) {
+    return `
+  <div class="tirai buka"><div class="panel">
+    <div class="kepala"><h2>Menyiapkan kuis…</h2>${tutup}</div>
+    <div class="badan"><div class="catatan">Meminta naskah ke <span class="kode">quiz_paper</span> dan membuka percobaan lewat <span class="kode">quiz_start</span>. Kunci jawaban tidak ikut dikirim ke perangkat.</div></div>
+  </div></div>`;
+  }
+
+  if (p.hasil) {
+    const h = p.hasil;
+    const lulus = Number(h.skor || 0) >= Number(p.nilaiLulus || 70);
+    return `
+  <div class="tirai buka"><div class="panel">
+    <div class="kepala"><h2>Hasil kuis</h2>${tutup}</div>
+    <div class="badan">
+      <div class="kpi-baris">
+        ${kpi("Skor", String(h.skor ?? "—"), "", "dinilai server")}
+        ${kpi("Benar", (h.jumlah_benar ?? 0) + "/" + (h.jumlah_soal ?? 0), "", "soal")}
+        ${kpi("Status", h.status || "—", "", lulus ? "mencapai nilai lulus" : "di bawah nilai lulus")}
+      </div>
+      <div class="catatan">Nilai dihitung di database saat <span class="kode">quiz_submit</span>; perangkat hanya mengirim jawaban. ${lulus ? "Peserta mencapai nilai lulus." : "Peserta belum mencapai nilai lulus — jawaban benar tetap tercatat untuk pembinaan."}</div>
+    </div>
+    <div class="kaki"><button class="tombol utama" data-aksi="tutup-panel">Tutup</button></div>
+  </div></div>`;
+  }
+
+  const naskah = p.naskah || {};
+  const daftar = naskah.soal || [];
+  const jawab = p.jawaban || {};
+  const terjawab = daftar.filter((s) => jawab[s.id]).length;
+  const kuis = naskah.kuis || {};
+
+  return `
+  <div class="tirai buka"><div class="panel" style="max-width:760px">
+    <div class="kepala"><h2>${esc(kuis.judul || "Kuis")}</h2>${tutup}</div>
+    <div class="badan">
+      <div class="baris-aksi" style="justify-content:space-between">
+        <div class="catatan">${daftar.length} soal · ${terjawab} terjawab · nilai lulus ${kuis.nilai_lulus || 70}${kuis.waktu_menit ? " · " + kuis.waktu_menit + " menit" : ""}</div>
+        <span class="pil ${terjawab === daftar.length ? "hijau" : "emas"}">${terjawab}/${daftar.length}</span>
+      </div>
+      ${daftar.map((s, i) => `
+        <div class="soal">
+          <div class="kepala"><span class="nomor">${i + 1}</span>${pil(s.jenis)}<span style="margin-left:auto;font-size:11px;color:var(--ink-3)">${s.skor} poin</span></div>
+          <div style="font-size:12.8px;margin-bottom:8px">${esc(s.pertanyaan)}</div>
+          ${(s.opsi || []).length
+            ? (s.opsi || []).map((o, j) => `
+              <div class="opsi ${jawab[s.id] === o.id ? "benar" : ""}" style="cursor:pointer" data-aksi="pilih-opsi" data-soal="${esc(s.id)}" data-opsi="${esc(o.id)}">
+                <span class="huruf">${String.fromCharCode(65 + j)}</span>${esc(o.teks)}
+              </div>`).join("")
+            : `<div class="baris-aksi">
+                 <input class="sunting" id="teks_${esc(s.id)}" style="flex:1" placeholder="Jawaban singkat" value="${esc(jawab[s.id] || "")}">
+                 <button class="tombol kecil" data-aksi="pilih-teks" data-soal="${esc(s.id)}">Simpan</button>
+               </div>`}
+        </div>`).join("")}
+    </div>
+    <div class="kaki">
+      <button class="tombol" data-aksi="tutup-panel">Tutup</button>
+      <button class="tombol utama" data-aksi="kumpul-kuis" ${terjawab ? "" : "disabled"}>Kumpulkan jawaban</button>
+    </div>
+  </div></div>`;
+}
+
+function panelBalikKredit(idx) {
+  const k = D.kredit[idx] || { peserta: "—", kompetensi: "—", skk: 0, catatan: "" };
+  return `
+  <div class="tirai buka">
+    <div class="panel">
+      <div class="kepala"><h2>Balikkan entri SKK</h2><button class="tutup" data-aksi="tutup-panel">×</button></div>
+      <div class="badan">
+        <div class="catatan"><b>${esc(k.peserta)}</b> · kompetensi ${esc(k.kompetensi)} · ${tgl(k.tanggal)}</div>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px">
+          ${k.skk.toFixed(2)} SKK — ${esc(k.catatan || "tanpa catatan")}
+        </div>
+        <div class="catatan">
+          Pembalik akan mencatat entri baru sebesar <b>${(-k.skk).toFixed(2)} SKK</b> yang menunjuk entri di atas.
+          Entri asli <b>tidak diubah dan tidak dihapus</b>; rapor langsung ikut menurun. Sesudah itu SKK yang benar boleh diterbitkan ulang.
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Alasan pembalikan (minimal 10 karakter)</label>
+          <textarea class="sunting" id="alasanBalik" style="width:100%;min-height:80px;margin-top:6px" placeholder="Contoh: SKK terbit sebelum asesmen akhir dituntaskan; bukti dinilai ulang level 2."></textarea>
+        </div>
+        <div class="catatan">Hanya tutor/pengelola PKBM yang boleh membalik; entri pembalik tidak bisa dibalik lagi, dan pembalik tidak boleh menunjuk pendaftaran orang lain.</div>
+      </div>
+      <div class="kaki">
+        <button class="tombol" data-aksi="tutup-panel">Batal</button>
+        <button class="tombol utama" data-aksi="balik-kirim" data-id="${esc(k.id || "")}">Balikkan entri</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function panelPutuskanRpl(idx) {
+  const r = D.rpl[idx] || { pemohon: "—", kompetensi: "—", sumber: "—" };
+  return `
+  <div class="tirai buka">
+    <div class="panel">
+      <div class="kepala"><h2>Putuskan klaim RPL</h2><button class="tutup" data-aksi="tutup-panel">×</button></div>
+      <div class="badan">
+        <div class="catatan"><b>${esc(r.pemohon)}</b> · kompetensi ${esc(r.kompetensi)}</div>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px">${esc(r.sumber)}</div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Keputusan</label>
+          <select class="sunting" id="putusanRpl" style="width:100%;margin-top:6px">
+            <option value="terima">Terima — pengalaman diakui sebagai capaian</option>
+            <option value="tolak">Tolak — bukti belum memadai</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:var(--ink-2)">Catatan penilai</label>
+          <textarea class="sunting" id="catatanRpl" style="width:100%;min-height:80px;margin-top:6px" placeholder="Alasan keputusan; wajib minimal 10 karakter bila menolak."></textarea>
+        </div>
+        <div class="catatan">Klaim yang diterima menjadi dasar SKK dengan dasar <span class="kode">rpl</span>. Klaim yang sudah diputuskan tidak bisa diputuskan lagi.</div>
+      </div>
+      <div class="kaki">
+        <button class="tombol" data-aksi="tutup-panel">Batal</button>
+        <button class="tombol utama" data-aksi="putuskan-kirim" data-id="">Simpan keputusan</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---------------------------------------- v0.7 · baca nyata (RLS tetap berlaku)
+// Dibaca terpisah dari muatNyata() supaya kegagalan satu view v0.7 tidak
+// menjatuhkan seluruh layar data nyata.
+async function muatKompetensiNyata() {
+  if (!SESI.aktif) return false;
+  try {
+    const [rr, rp, rb, re, rk] = await Promise.all([
+      fetch(SESI.url + "/rest/v1/v_competency_report?select=*&limit=500", { headers: kepalaNyata() }),
+      fetch(SESI.url + "/rest/v1/v_competency_progress?select=*&limit=200", { headers: kepalaNyata() }),
+      fetch(SESI.url + "/rest/v1/library_items?select=id,judul,penulis,jenis,bahasa,stok_fisik,aksesibilitas,halaman&order=judul.asc&limit=200", { headers: kepalaNyata() }),
+      fetch(SESI.url + "/rest/v1/evidence?select=id,enrollment_id,competency_id,jenis,catatan,sha256,uploaded_at&order=uploaded_at.desc&limit=200", { headers: kepalaNyata() }),
+      fetch(SESI.url + "/rest/v1/rpl_claims?select=id,resident_id,competency_id,sumber,status,catatan,diajukan_pada&order=diajukan_pada.desc&limit=200", { headers: kepalaNyata() })
+    ]);
+    NYATA.rapor = rr.ok ? await rr.json() : [];
+    NYATA.progres = rp.ok ? await rp.json() : [];
+    NYATA.pustaka = rb.ok ? await rb.json() : [];
+    NYATA.evidence = re.ok ? await re.json() : [];
+    NYATA.klaim = rk.ok ? await rk.json() : [];
+    const gagal = [rr, rp, rb, re, rk].filter((r) => !r.ok).length;
+    NYATA.kompetensiGalat = gagal ? `${gagal} dari 5 bacaan v0.7 ditolak server` : "";
+    return true;
+  } catch (e) {
+    NYATA.kompetensiGalat = e.message;
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------- render
 function render() {
   const [judul, sub] = JUDUL[state.rute] || JUDUL.ringkasan;
@@ -1216,6 +1909,10 @@ function render() {
     : state.panel?.jenis === "transaksi" ? panelTransaksi(state.panel.nomor)
     : state.panel?.jenis === "tanggapi" ? panelTanggapi(state.panel.idx)
     : state.panel?.jenis === "hapusbuku" ? panelHapusBuku(state.panel.id, state.panel.kode)
+    : state.panel?.jenis === "kuis" ? panelKuis()
+    : state.panel?.jenis === "balik" ? panelBalikKredit(state.panel.idx)
+    : state.panel?.jenis === "nilai" ? panelNilai(state.panel.id, state.panel.idx)
+    : state.panel?.jenis === "putuskan" ? panelPutuskanRpl(state.panel.idx)
     : "";
 
   const fk = document.getElementById("filterKelas");
@@ -1285,6 +1982,76 @@ document.addEventListener("click", (e) => {
     if (alasan.length < 5) { toast("Alasan wajib diisi minimal 5 karakter."); return; }
     aksiNyata("asset.dispose", { p_asset_id: el.dataset.id, p_alasan: alasan });
   }
+  else if (aksi === "nilai-bukti") {
+    state.panel = { jenis: "nilai", id: el.dataset.id || "", idx: Number(el.dataset.idx || 0) };
+    render();
+  }
+  else if (aksi === "nilai-kirim") {
+    const level = Number(document.querySelector('input[name="levelRubrik"]:checked')?.value || 0);
+    const catatan = document.getElementById("catatanNilai")?.value.trim() || "";
+    if (!level) { toast("Pilih level rubrik lebih dulu."); return; }
+    const id = el.dataset.id || "";
+    if (SESI.aktif && id) { aksiNyata("verdict.record", { p_evidence_id: id, p_rubric_level: level, p_catatan: catatan }); return; }
+    state.panel = null; render();
+    toast(`Mode demo: bukti dinilai level ${level}. Di server, verdict_record memeriksa rubrik dan peran penilai.`);
+  }
+  else if (aksi === "kerjakan-kuis") {
+    const id = el.dataset.id || "";
+    if (!SESI.aktif) { toast("Masuk lebih dulu untuk mengerjakan kuis sungguhan."); return; }
+    if (!id) { toast("Kuis ini tidak punya penanda yang bisa dipakai."); return; }
+    bukaKuis(id);
+  }
+  else if (aksi === "pilih-opsi") {
+    if (!state.panel || state.panel.jenis !== "kuis") return;
+    state.panel.jawaban = { ...(state.panel.jawaban || {}), [el.dataset.soal]: el.dataset.opsi };
+    render();
+  }
+  else if (aksi === "pilih-teks") {
+    if (!state.panel || state.panel.jenis !== "kuis") return;
+    const nilai = (document.getElementById("teks_" + el.dataset.soal)?.value || "").trim();
+    if (!nilai) { toast("Tulis jawaban lebih dulu."); return; }
+    state.panel.jawaban = { ...(state.panel.jawaban || {}), [el.dataset.soal]: nilai };
+    render();
+  }
+  else if (aksi === "kumpul-kuis") {
+    kumpulKuis();
+  }
+  else if (aksi === "balik-kredit") {
+    state.panel = { jenis: "balik", idx: Number(el.dataset.idx || 0) };
+    render();
+  }
+  else if (aksi === "balik-kirim") {
+    const alasan = document.getElementById("alasanBalik")?.value.trim() || "";
+    if (alasan.length < 10) { toast("Alasan pembalikan wajib diisi minimal 10 karakter."); return; }
+    const id = el.dataset.id || "";
+    if (SESI.aktif && id) { aksiNyata("credit.reverse", { p_ledger_id: id, p_alasan: alasan }); return; }
+    state.panel = null; render();
+    toast("Mode demo: entri dibalik dengan nilai kebalikan; entri asli tetap di buku kredit dan SKK boleh terbit ulang.");
+  }
+  else if (aksi === "putuskan-rpl") {
+    state.panel = { jenis: "putuskan", idx: Number(el.dataset.idx || 0) };
+    render();
+  }
+  else if (aksi === "putuskan-kirim") {
+    const putusan = document.getElementById("putusanRpl")?.value || "terima";
+    const catatan = document.getElementById("catatanRpl")?.value.trim() || "";
+    if (putusan === "tolak" && catatan.length < 10) { toast("Penolakan wajib disertai alasan minimal 10 karakter."); return; }
+    const id = el.dataset.id || "";
+    if (SESI.aktif && id) { aksiNyata("rpl.decide", { p_claim_id: id, p_keputusan: putusan, p_catatan: catatan }); return; }
+    state.panel = null; render();
+    toast(`Mode demo: klaim RPL diputuskan "${putusan}". Penolakan tanpa alasan akan ditolak server.`);
+  }
+  else if (aksi === "pinjam-buku") {
+    const id = el.dataset.id || "";
+    if (SESI.aktif && id) { aksiNyata("library.borrow", { p_item_id: id }); return; }
+    toast("Mode demo: stok berkurang satu; library_borrow menolak bila stok habis atau salinan sudah dipegang.");
+  }
+  else if (aksi === "kembalikan-buku") {
+    const id = el.dataset.id || "";
+    if (SESI.aktif && id) { aksiNyata("library.return", { p_loan_id: id }); return; }
+    toast("Mode demo: pengembalian memulihkan stok dan menandai tanggal kembali.");
+  }
+  else if (aksi === "cetak") { toast("Menyiapkan cetak rapor…"); window.print(); }
   else if (aksi === "simpan-koneksi") {
     const url = document.getElementById("urlSupabase")?.value.trim() || "";
     const anon = document.getElementById("anonSupabase")?.value.trim() || "";
@@ -1302,6 +2069,65 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   if (e.target.classList && e.target.classList.contains("tirai")) { state.panel = null; render(); }
 });
+
+async function bukaKuis(id) {
+  state.panel = { jenis: "kuis", id, memuat: true };
+  render();
+
+  const naskah = await panggilAksi("quiz.paper", { p_quiz_id: id });
+  if (!naskah.ok) {
+    state.panel = null; render();
+    toast("Naskah ditolak server: " + (naskah.error || "tidak diketahui"));
+    return;
+  }
+  const mulai = await panggilAksi("quiz.start", { p_quiz_id: id });
+  if (!mulai.ok) {
+    state.panel = null; render();
+    toast("Kuis tidak bisa dimulai: " + (mulai.error || "tidak diketahui"));
+    return;
+  }
+  state.panel = {
+    jenis: "kuis", id, memuat: false,
+    naskah: naskah.data, attempt: mulai.data,
+    nilaiLulus: (naskah.data?.kuis?.nilai_lulus) ?? 70,
+    jawaban: {}, hasil: null,
+  };
+  render();
+}
+
+async function kumpulKuis() {
+  const p = state.panel;
+  if (!p || p.jenis !== "kuis" || !p.attempt) return;
+  const daftar = p.naskah?.soal || [];
+  const jawab = p.jawaban || {};
+  if (!daftar.some((s) => jawab[s.id])) { toast("Belum ada jawaban yang dipilih."); return; }
+
+  state.panel = { ...p, memuat: true };
+  render();
+
+  let pertama = "";
+  for (const s of daftar) {
+    const nilai = jawab[s.id];
+    if (!nilai) continue;
+    const params = { p_attempt_id: p.attempt, p_question_id: s.id };
+    if ((s.opsi || []).length) params.p_option_id = nilai;
+    else params.p_jawaban_text = nilai;
+    const r = await panggilAksi("quiz.answer", params);
+    if (!r.ok && !pertama) pertama = r.error || "jawaban ditolak";
+  }
+
+  const kumpul = await panggilAksi("quiz.submit", { p_attempt_id: p.attempt });
+  if (!kumpul.ok) {
+    state.panel = { ...p, memuat: false };
+    render();
+    toast("Pengumpulan ditolak: " + (kumpul.error || pertama || "tidak diketahui"));
+    return;
+  }
+  state.panel = { ...p, memuat: false, hasil: kumpul.data };
+  render();
+  toast(pertama ? "Terkumpul, tetapi ada jawaban ditolak: " + pertama : "Jawaban terkumpul; nilai dihitung server.");
+  muatNyata();
+}
 
 async function ujiKoneksi() {
   const url = document.getElementById("urlSupabase")?.value.trim().replace(/\/$/, "") || "";

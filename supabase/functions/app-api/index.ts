@@ -63,6 +63,44 @@ const AKSI: Record<string, Aturan> = {
     batasTeks: 1000,
   },
 
+  // ---- kompetensi, bukti, SKK, RPL (v0.7)
+  "evidence.submit": {
+    rpc: "evidence_submit",
+    wajib: { p_enrollment_id: "uuid", p_competency_id: "uuid", p_jenis: "teks" },
+    boleh: { p_uri: "teks", p_sha256: "teks", p_catatan: "teks" },
+    batasTeks: 4000,
+  },
+  "verdict.record": {
+    rpc: "verdict_record",
+    wajib: { p_evidence_id: "uuid", p_rubric_level: "angka" },
+    boleh: { p_catatan: "teks" },
+    batasTeks: 2000,
+  },
+  "credit.award": {
+    rpc: "credit_award",
+    wajib: { p_enrollment_id: "uuid", p_competency_id: "uuid" },
+    boleh: { p_dasar: "teks", p_catatan: "teks" },
+    batasTeks: 2000,
+  },
+  "credit.reverse": {
+    rpc: "credit_reverse",
+    wajib: { p_ledger_id: "uuid", p_alasan: "teks" },
+    batasTeks: 500,
+  },
+  "rpl.claim": {
+    rpc: "rpl_claim_submit",
+    wajib: { p_competency_id: "uuid", p_sumber: "teks", p_village: "uuid" },
+    batasTeks: 1000,
+  },
+  "rpl.decide": {
+    rpc: "rpl_decide",
+    wajib: { p_claim_id: "uuid", p_keputusan: "teks" },
+    boleh: { p_catatan: "teks" },
+    batasTeks: 2000,
+  },
+  "library.borrow": { rpc: "library_borrow", wajib: { p_item_id: "uuid" } },
+  "library.return": { rpc: "library_return", wajib: { p_loan_id: "uuid" } },
+
   // ---- keuangan (v0.3/v0.4)
   "transaction.create": {
     rpc: "transaction_create_draft",
